@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "model-chassis"
+version = "0.1.0"
+description = "Framework for fast model development."
+authors = ["Bart van Woesik <bartwoesik1@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+
+[tool.poetry.group.dev.dependencies]
+mkdocs = "^1.6.0"
+mkdocs-material = "^9.5.22"
+pre-commit = "^3.7.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
