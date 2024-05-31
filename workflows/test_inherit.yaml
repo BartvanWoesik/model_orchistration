@@ -7,6 +7,6 @@ resources:
       name: Chassis/workflow_chassis
 
 jobs:
-- template: workflows/move_docs.yaml
+- template: move_docs.yaml
   parameters:
     repo: 'model_chassis'
