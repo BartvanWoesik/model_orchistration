@@ -4,7 +4,8 @@ resources:
   repositories:
     - repository: workflow_chassis
       type: git
-      name: Chassis/workflow_chasssis
+      name: Chassis/doucmentation
+      ref: staging
 
 jobs:
 - template: workflows/move_docs.yaml
