@@ -5,9 +5,9 @@ resources:
     - repository: workflow_chassis
       type: git
       name: Chassis/workflow_chassis
-      ref: movedocs
+      ref: azure-pipelines
 
 jobs:
-- template: move_docs.yaml
+- template: azure-pipelines.yaml
   parameters:
     repo: 'model_chassis'
