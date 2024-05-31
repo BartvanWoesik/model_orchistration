@@ -13,7 +13,6 @@ resources:
     - repository: workflow_chassis
       type: git
       name: Chassis/workflow_chassis
-      ref: movedocs
       
     - repository: repo
       type: git
