@@ -1,13 +1,25 @@
 # Repo: Contoso/WindowsProduct
 # File: azure-pipelines.yml
+
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
 resources:
+
   repositories:
     - repository: workflow_chassis
       type: git
-      name: Chassis/doucmentation
+      name: Chassis/workflow_chassis
+      
+    - repository: repo
+      type: git
+      name: Chassis/documentation
       ref: staging
 
 jobs:
-- template: workflows/move_docs.yaml
+- template: workflows/move_docs.yaml@workflow_chassis
   parameters:
     repo: 'model_chassis'
