@@ -1,8 +1,6 @@
 from abc import ABC, abstractmethod
-
-
-from abc import ABC, abstractmethod
-
+from typing import Dict, AnyStr, List, Any
+import numpy as np
 class ModelStep(ABC):
     """
     Abstract base class for model steps.
@@ -11,11 +9,22 @@ class ModelStep(ABC):
         name (str): The name of the model step.
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: AnyStr, hyperparameters: Dict = None):
+        """
+        Initializes a new instance of the ModelStep class.
+
+        Args:
+            name (str): The name of the model step.
+            hyperparameters (Dict, optional): The hyperparameters for the model step. Defaults to None.
+        """
         self.name = name
+        if hyperparameters is None:
+            self.hyperparameters = {}
+        else:
+            self.hyperparameters = hyperparameters
 
     @abstractmethod
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List):
         """
         Fits the model step to the given input data.
 
@@ -38,49 +47,50 @@ class EstimatorStep(ModelStep):
     A step in the model pipeline that represents an estimator.
 
     Parameters:
-    - name (str): The name of the estimator step.
-    - estimator: The estimator object.
+        name (str): The name of the estimator step.
+        estimator: The estimator object.
+        hyperparameters (Dict, optional): The hyperparameters for the estimator. Defaults to None.
 
     Attributes:
-    - estimator: The estimator object.
-    - _is_fitted (bool): Indicates whether the estimator has been fitted.
+        estimator: The estimator object.
+        _is_fitted (bool): Indicates whether the estimator has been fitted.
 
     Methods:
-    - fit(X, y): Fits the estimator to the training data.
-    - predict(X): Makes predictions using the fitted estimator.
-    - predict_proba(X): Computes class probabilities using the fitted estimator.
+        fit(X, y): Fits the estimator to the training data.
+        predict(X): Makes predictions using the fitted estimator.
+        predict_proba(X): Computes class probabilities using the fitted estimator.
     """
 
-    def __init__(self, name, estimator, **Kwargs):
-        super().__init__(name)
-        self.estimator = estimator(**Kwargs)
+    def __init__(self, name: AnyStr, estimator: Any, hyperparameters: Dict = None):
+        super().__init__(name, hyperparameters)
+        self.estimator = estimator(**self.hyperparameters)
         self._is_fitted = False
 
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List):
         """
         Fits the estimator to the training data.
 
         Parameters:
-        - X: The input features.
-        - y: The target variable.
+            X: The input features.
+            y: The target variable.
 
         Returns:
-        - self: The fitted estimator step.
+            self: The fitted estimator step.
         """
         self.estimator.fit(X, y)
         self._is_fitted = True
 
         return self
 
-    def predict(self, X):
+    def predict(self, X: np.array):
         """
         Makes predictions using the fitted estimator.
 
         Parameters:
-        - X: The input features.
+            X: The input features.
 
         Returns:
-        - predictions: The predicted values.
+            predictions: The predicted values.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
         if hasattr(self.estimator, 'predict'):
@@ -88,15 +98,15 @@ class EstimatorStep(ModelStep):
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
     
-    def predict_proba(self, X):
+    def predict_proba(self, X: np.array):
         """
         Computes class probabilities using the fitted estimator.
 
         Parameters:
-        - X: The input features.
+            X: The input features.
 
         Returns:
-        - probabilities: The class probabilities.
+            probabilities: The class probabilities.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
         if hasattr(self.estimator, 'predict_proba'):
@@ -109,7 +119,7 @@ class EstimatorStep(ModelStep):
         Checks if the estimator is fitted.
 
         Returns:
-        - is_fitted (bool): Indicates whether the estimator is fitted.
+            is_fitted (bool): Indicates whether the estimator is fitted.
         """
         return self._is_fitted
 
@@ -122,53 +132,54 @@ class TransformerStep(ModelStep):
     A step in the model pipeline that applies a transformer to the data.
 
     Parameters:
-    - name (str): The name of the step.
-    - transformer: The transformer object to be applied.
+        name (str): The name of the step.
+        transformer: The transformer object to be applied.
+        hyperparameters (Dict, optional): The hyperparameters for the transformer. Defaults to None.
 
     Attributes:
-    - transformer: The transformer object.
-    - _is_fitted (bool): Indicates whether the transformer has been fitted.
+        transformer: The transformer object.
+        _is_fitted (bool): Indicates whether the transformer has been fitted.
 
     Methods:
-    - fit(X, y): Fits the transformer to the data.
-    - transform(X): Applies the fitted transformer to the data.
-    - _check_is_fitted(): Checks if the transformer has been fitted.
+        fit(X, y): Fits the transformer to the data.
+        transform(X): Applies the fitted transformer to the data.
+        _check_is_fitted(): Checks if the transformer has been fitted.
 
     """
 
-    def __init__(self, name, transformer, **Kwargs):
-        super().__init__(name)
-        self.transformer = transformer(**Kwargs)
+    def __init__(self, name, transformer: Any, hyperparameters = None):
+        super().__init__(name, hyperparameters)
+        self.transformer = transformer(**self.hyperparameters)
         self._is_fitted = False
 
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List):
         """
         Fits the transformer to the data.
 
         Parameters:
-        - X: The input data.
-        - y: The target values.
+            X: The input data.
+            y: The target values.
 
         Returns:
-        - self: The fitted TransformerStep object.
+            self: The fitted TransformerStep object.
 
         """
         self.transformer.fit(X, y)
         self._is_fitted = True
         return self
 
-    def transform(self, X):
+    def transform(self, X: np.array):
         """
         Applies the fitted transformer to the data.
 
         Parameters:
-        - X: The input data.
+            X: The input data.
 
         Returns:
-        - transformed_data: The transformed data.
+            transformed_data: The transformed data.
 
         Raises:
-        - AssertionError: If the transformer is not fitted.
+            AssertionError: If the transformer is not fitted.
 
         """
         assert self._check_is_fitted(), "Transformer is not fitted."
@@ -179,7 +190,7 @@ class TransformerStep(ModelStep):
         Checks if the transformer has been fitted.
 
         Returns:
-        - is_fitted (bool): True if the transformer is fitted, False otherwise.
+            is_fitted (bool): True if the transformer is fitted, False otherwise.
 
         """
         return self._is_fitted
