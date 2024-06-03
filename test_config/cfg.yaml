@@ -1,0 +1,6 @@
+ModelSteps:
+  _target_: model_chassis.model_step.modelstep.EstimatorStep
+  name: test
+  estimator: 
+    _target_: sklearn.ensemble.RandomForestClassifier
+    _partial_: true
