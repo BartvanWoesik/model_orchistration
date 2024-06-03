@@ -4,14 +4,21 @@ version = "0.1.0"
 description = "Framework for fast model development."
 authors = ["Bart van Woesik <bartwoesik1@gmail.com>"]
 readme = "README.md"
+packages = [
+            { include = "model_chassis", from = "." }
+        ]
+
 
 [tool.poetry.dependencies]
 python = "^3.11"
+scikit-learn = "^1.5.0"
+hydra-core = "^1.3.2"
 
 [tool.poetry.group.dev.dependencies]
 mkdocs = "^1.6.0"
 mkdocs-material = "^9.5.22"
 pre-commit = "^3.7.1"
+ipykernel = "^6.29.4"
 
 [build-system]
 requires = ["poetry-core"]
