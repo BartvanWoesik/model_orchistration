@@ -26,7 +26,7 @@ class ModelStep(ABC):
             self.hyperparameters = hyperparameters
 
     @abstractmethod
-    def fit(self, X: np.array, y: List):
+    def fit(self, X: np.array, y: List) -> "ModelStep":
         """
         Fits the model step to the given input data.
 
@@ -36,7 +36,7 @@ class ModelStep(ABC):
         """
         pass
 
-    def _check_is_fitted(self):
+    def _check_is_fitted(self) -> bool:
         """
         Checks if the estimator is fitted.
 
@@ -70,7 +70,7 @@ class EstimatorStep(ModelStep):
         self.estimator = estimator(**self.hyperparameters)
         self._is_fitted = False
 
-    def fit(self, X: np.array, y: List):
+    def fit(self, X: np.array, y: List) -> "EstimatorStep":
         """
         Fits the estimator to the training data.
 
@@ -86,7 +86,7 @@ class EstimatorStep(ModelStep):
 
         return self
 
-    def predict(self, X: np.array):
+    def predict(self, X: np.array) -> np.array:
         """
         Makes predictions using the fitted estimator.
 
@@ -102,7 +102,7 @@ class EstimatorStep(ModelStep):
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
 
-    def predict_proba(self, X: np.array):
+    def predict_proba(self, X: np.array) -> np.array:
         """
         Computes class probabilities using the fitted estimator.
 
@@ -144,7 +144,7 @@ class TransformerStep(ModelStep):
         self.transformer = transformer(**self.hyperparameters)
         self._is_fitted = False
 
-    def fit(self, X: np.array, y: List):
+    def fit(self, X: np.array, y: List) -> "TransformerStep":
         """
         Fits the transformer to the data.
 
@@ -160,7 +160,7 @@ class TransformerStep(ModelStep):
         self._is_fitted = True
         return self
 
-    def transform(self, X: np.array):
+    def transform(self, X: np.array) -> np.array:
         """
         Applies the fitted transformer to the data.
 

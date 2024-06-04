@@ -1,0 +1,15 @@
+ModelSteps:
+  - _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      n_estimators: 100
+      max_depth: 10
+      random_state: 42
+    estimator: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true
+  - _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: StandardScaler
+    transformer: 
+      _target_: sklearn.preprocessing.StandardScaler
+      _partial_: true

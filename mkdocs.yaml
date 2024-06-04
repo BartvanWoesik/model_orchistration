@@ -1,7 +1,9 @@
 site_name: Model Chassis
 nav:
   - Home: index.md
-  - Model Step: modelstep.md
+  - Code:
+    - Steps: modelstep.md
+    - Pipeline: modelpipeline.md
 
 
 
