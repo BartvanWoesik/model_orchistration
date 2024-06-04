@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Dict, AnyStr, List, Any
 import numpy as np
+
+
 class ModelStep(ABC):
     """
     Abstract base class for model steps.
@@ -34,12 +36,14 @@ class ModelStep(ABC):
         """
         pass
 
-    @abstractmethod
     def _check_is_fitted(self):
         """
-        Checks if the model step has been fitted.
+        Checks if the estimator is fitted.
+
+        Returns:
+            is_fitted (bool): Indicates whether the estimator is fitted.
         """
-        pass
+        return self._is_fitted
 
 
 class EstimatorStep(ModelStep):
@@ -93,11 +97,11 @@ class EstimatorStep(ModelStep):
             predictions: The predicted values.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
-        if hasattr(self.estimator, 'predict'):
+        if hasattr(self.estimator, "predict"):
             return self.estimator.predict(X)
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
-    
+
     def predict_proba(self, X: np.array):
         """
         Computes class probabilities using the fitted estimator.
@@ -109,22 +113,10 @@ class EstimatorStep(ModelStep):
             probabilities: The class probabilities.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
-        if hasattr(self.estimator, 'predict_proba'):
+        if hasattr(self.estimator, "predict_proba"):
             return self.estimator.predict_proba(X)
         else:
             raise AttributeError("Estimator does not have 'predict_proba' method.")
-    
-    def _check_is_fitted(self):
-        """
-        Checks if the estimator is fitted.
-
-        Returns:
-            is_fitted (bool): Indicates whether the estimator is fitted.
-        """
-        return self._is_fitted
-
-   
-
 
 
 class TransformerStep(ModelStep):
@@ -147,7 +139,7 @@ class TransformerStep(ModelStep):
 
     """
 
-    def __init__(self, name, transformer: Any, hyperparameters = None):
+    def __init__(self, name, transformer: Any, hyperparameters=None):
         super().__init__(name, hyperparameters)
         self.transformer = transformer(**self.hyperparameters)
         self._is_fitted = False
@@ -184,14 +176,3 @@ class TransformerStep(ModelStep):
         """
         assert self._check_is_fitted(), "Transformer is not fitted."
         return self.transformer.transform(X)
-    
-    def _check_is_fitted(self):
-        """
-        Checks if the transformer has been fitted.
-
-        Returns:
-            is_fitted (bool): True if the transformer is fitted, False otherwise.
-
-        """
-        return self._is_fitted
-
