@@ -1,5 +1,6 @@
+import numpy as np
 from abc import ABC, abstractmethod
-from typing import Dict, Union
+from typing import Dict, Union, List, Any
 from model_chassis.model_step.modelstep import ModelStep, TransformerStep, EstimatorStep
 
 
@@ -34,21 +35,21 @@ class ModelPipeline(ABC):
         return list(self.named_steps.keys())
 
     @abstractmethod
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List):
         """
         Fits the pipeline to the training data.
         """
         pass
 
     @abstractmethod
-    def fit_tranform(self, X, y):
+    def fit_tranform(self, X: np.array, y: List):
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
         """
         pass
 
     @abstractmethod
-    def transform(self, X):
+    def transform(self, X: np.array):
         """
         Transforms the input data X using the fitted pipeline.
         """
@@ -62,13 +63,13 @@ class ModelPipeline(ABC):
         - True if the last step is a transformer, False otherwise.
 
         """
-        last_step = self.steps.last().values()
+        last_step = list(self.steps.values())[-1]
         if isinstance(last_step, ModelPipeline):
             return last_step.check_last_step()
         else:
             return type(last_step)
 
-    def validate_last_step(self, _type):
+    def validate_last_step(self, _type: Any) -> bool:
         """
         Check if the last step in the pipeline is a transformer.
 
@@ -106,9 +107,9 @@ class EstimatorPipeline(ModelPipeline):
         self.estimators = self.get_estimator(steps)
         assert self.validate_last_step(
             _type=EstimatorStep
-        ), "The last step in the pipeline must be a transformer."
+        ), "The last step in the pipeline must be a Estimator."
 
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List) -> "EstimatorPipeline":
         """
         Fits the pipeline to the given input data X and target variable y.
 
@@ -124,7 +125,7 @@ class EstimatorPipeline(ModelPipeline):
             step.fit(X, y)
         return self
 
-    def predict(self, X):
+    def predict(self, X: np.array) -> np.array:
         """
         Makes predictions using the fitted pipeline on the input data X.
 
@@ -138,10 +139,10 @@ class EstimatorPipeline(ModelPipeline):
         # Everything is an transformer except the last step
         for _, step in list(self.steps.items())[:-1]:
             X = step.transform(X)
-        X = self.steps.last().values().predict(X)
+        X = list(self.steps.values())[-1].predict(X)
         return X
 
-    def transform(self, X):
+    def transform(self, X: np.array) -> np.array:
         """
         Transforms the input data X using the fitted pipeline.
 
@@ -157,7 +158,7 @@ class EstimatorPipeline(ModelPipeline):
             X = step.transform(X)
         return X
 
-    def fit_tranform(self, X, y):
+    def fit_tranform(self, X: np.array, y: List) -> np.array:
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
 
@@ -172,7 +173,7 @@ class EstimatorPipeline(ModelPipeline):
         self.fit(X, y)
         return self.transform(X)
 
-    def fit_predict(self, X, y):
+    def fit_predict(self, X: np.array, y: List) -> np.array:
         """
         Fits the pipeline to the given input data X and target variable y, then makes predictions using the fitted pipeline.
 
@@ -187,7 +188,9 @@ class EstimatorPipeline(ModelPipeline):
         self.fit(X, y)
         return self.predict(X)
 
-    def get_estimator(self, steps):
+    def get_estimator(
+        self, steps: Union[Dict[str, ModelStep], Dict[str, "ModelPipeline"]]
+    ) -> ModelStep:
         """
         Returns the last estimator in the pipeline.
 
@@ -198,7 +201,7 @@ class EstimatorPipeline(ModelPipeline):
             last_step: The last estimator in the pipeline.
 
         """
-        last_step = steps.last().values()
+        last_step = list(steps.values())[-1]
         if isinstance(last_step, ModelPipeline):
             last_step = self.get_estimator(last_step)
         return last_step
@@ -223,7 +226,7 @@ class TransformerPipeline(ModelPipeline):
             _type=TransformerStep
         ), "The last step in the pipeline must be a transformer."
 
-    def fit(self, X, y):
+    def fit(self, X: np.array, y: List) -> "TransformerPipeline":
         """
         Fit the pipeline to the training data.
 
@@ -238,7 +241,7 @@ class TransformerPipeline(ModelPipeline):
             step.fit(X, y)
         return self
 
-    def fit_tranform(self, X, y):
+    def fit_tranform(self, X: np.array, y: List) -> np.array:
         """
         Fits the model to the training data and transforms the input data.
 
@@ -253,7 +256,7 @@ class TransformerPipeline(ModelPipeline):
         self.fit(X, y)
         return self.transform(X)
 
-    def predict(self, X):
+    def predict(self, X: np.array) -> np.array:
         """
         Make predictions using the pipeline.
 
@@ -267,7 +270,7 @@ class TransformerPipeline(ModelPipeline):
             X = step.predict(X)
         return X
 
-    def transform(self, X):
+    def transform(self, X: np.array) -> np.array:
         """
         Transform the data using the pipeline.
 

@@ -1,4 +1,4 @@
-# Model Step
+# Steps
 
 ::: model_chassis.model_step.modelstep.ModelStep
     options:
