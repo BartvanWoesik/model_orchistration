@@ -1,9 +1,8 @@
-from abc import ABC, abstractmethod
-from typing import Dict, AnyStr, List, Any
+from typing import Dict, AnyStr, List, Any, Self
 import numpy as np
 
 
-class ModelStep(ABC):
+class ModelStep:
     """
     Abstract base class for model steps.
 
@@ -11,7 +10,7 @@ class ModelStep(ABC):
         name (str): The name of the model step.
     """
 
-    def __init__(self, name: AnyStr, hyperparameters: Dict = None):
+    def __init__(self, name: AnyStr, modelcomponent: Any, hyperparameters: Dict = None):
         """
         Initializes a new instance of the ModelStep class.
 
@@ -20,13 +19,14 @@ class ModelStep(ABC):
             hyperparameters (Dict, optional): The hyperparameters for the model step. Defaults to None.
         """
         self.name = name
+        self._is_fitted = False
         if hyperparameters is None:
             self.hyperparameters = {}
         else:
             self.hyperparameters = hyperparameters
+        self.modelcomponent = modelcomponent(**self.hyperparameters)
 
-    @abstractmethod
-    def fit(self, X: np.array, y: List) -> "ModelStep":
+    def fit(self, X: np.array, y: List) -> Self:
         """
         Fits the model step to the given input data.
 
@@ -34,7 +34,9 @@ class ModelStep(ABC):
             X: The input features.
             y: The target variable.
         """
-        pass
+        self.modelcomponent.fit(X, y)
+        self._is_fitted = True
+        return self
 
     def _check_is_fitted(self) -> bool:
         """
@@ -44,6 +46,11 @@ class ModelStep(ABC):
             is_fitted (bool): Indicates whether the estimator is fitted.
         """
         return self._is_fitted
+
+    def __new__(cls, *args, **kwargs):
+        if cls is ModelStep:
+            raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
+        return object.__new__(cls)
 
 
 class EstimatorStep(ModelStep):
@@ -65,27 +72,6 @@ class EstimatorStep(ModelStep):
         predict_proba(X): Computes class probabilities using the fitted estimator.
     """
 
-    def __init__(self, name: AnyStr, estimator: Any, hyperparameters: Dict = None):
-        super().__init__(name, hyperparameters)
-        self.estimator = estimator(**self.hyperparameters)
-        self._is_fitted = False
-
-    def fit(self, X: np.array, y: List) -> "EstimatorStep":
-        """
-        Fits the estimator to the training data.
-
-        Parameters:
-            X: The input features.
-            y: The target variable.
-
-        Returns:
-            self: The fitted estimator step.
-        """
-        self.estimator.fit(X, y)
-        self._is_fitted = True
-
-        return self
-
     def predict(self, X: np.array) -> np.array:
         """
         Makes predictions using the fitted estimator.
@@ -97,8 +83,8 @@ class EstimatorStep(ModelStep):
             predictions: The predicted values.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
-        if hasattr(self.estimator, "predict"):
-            return self.estimator.predict(X)
+        if hasattr(self.modelcomponent, "predict"):
+            return self.modelcomponent.predict(X)
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
 
@@ -113,8 +99,8 @@ class EstimatorStep(ModelStep):
             probabilities: The class probabilities.
         """
         assert self._check_is_fitted(), "Estimator is not fitted."
-        if hasattr(self.estimator, "predict_proba"):
-            return self.estimator.predict_proba(X)
+        if hasattr(self.modelcomponent, "predict_proba"):
+            return self.modelcomponent.predict_proba(X)
         else:
             raise AttributeError("Estimator does not have 'predict_proba' method.")
 
@@ -139,27 +125,6 @@ class TransformerStep(ModelStep):
 
     """
 
-    def __init__(self, name, transformer: Any, hyperparameters=None):
-        super().__init__(name, hyperparameters)
-        self.transformer = transformer(**self.hyperparameters)
-        self._is_fitted = False
-
-    def fit(self, X: np.array, y: List) -> "TransformerStep":
-        """
-        Fits the transformer to the data.
-
-        Parameters:
-            X: The input data.
-            y: The target values.
-
-        Returns:
-            self: The fitted TransformerStep object.
-
-        """
-        self.transformer.fit(X, y)
-        self._is_fitted = True
-        return self
-
     def transform(self, X: np.array) -> np.array:
         """
         Applies the fitted transformer to the data.
@@ -175,4 +140,4 @@ class TransformerStep(ModelStep):
 
         """
         assert self._check_is_fitted(), "Transformer is not fitted."
-        return self.transformer.transform(X)
+        return self.modelcomponent.transform(X)
