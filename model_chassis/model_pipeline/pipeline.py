@@ -28,7 +28,7 @@ class ModelPipelineMixin(ABC):
         Returns:
         - A list of strings representing the names of the steps in the pipeline.
         """
-        return list(self.named_steps.keys())
+        return list(self.steps.keys())
 
     @abstractmethod
     def fit(self, X: np.array, y: List):
@@ -74,6 +74,49 @@ class ModelPipelineMixin(ABC):
         """
         _step_type = self.check_last_step()
         return _step_type == check_type
+
+    def __str__(self):
+        def dict_as_table_simple(data_dict, parent_key=""):
+            # Find the maximum length of the keys for formatting
+            def get_max_lengths(d, parent_key=""):
+                d = d.steps
+                max_key_length = 0
+                max_val_length = 0
+                for k, v in d.items():
+                    new_key = f"{parent_key}.{k}" if parent_key else k
+                    if isinstance(v, ModelPipelineMixin):
+                        key_len, val_len = get_max_lengths(v, new_key)
+                    else:
+                        key_len = len(new_key)
+                        val_len = len(str(v))
+                    max_key_length = max(max_key_length, key_len)
+                    max_val_length = max(max_val_length, val_len)
+                return max_key_length, max_val_length
+
+            max_key_length, max_val_length = get_max_lengths(data_dict, parent_key)
+
+            # Create the header
+            table_str = (
+                f"{'Key'.ljust(max_key_length)} | {'Value'.ljust(max_val_length)}\n"
+            )
+            table_str += "-" * (max_key_length + max_val_length + 3) + "\n"
+
+            # Append each key-value pair
+            def append_nested(d, parent_key=""):
+                nonlocal table_str
+                d = d.steps
+                for k, v in d.items():
+                    new_key = f"{parent_key}.{k}" if parent_key else k
+                    if isinstance(v, ModelPipelineMixin):
+                        append_nested(v, new_key)
+                    else:
+                        table_str += f"{new_key.ljust(max_key_length)} | {str(v).ljust(max_val_length)}\n"
+
+            append_nested(data_dict, parent_key)
+            return table_str
+
+        # Replace `self` with the actual dictionary you want to format
+        return dict_as_table_simple(self)
 
 
 class TransformerPipeline(ModelPipelineMixin):
@@ -274,8 +317,6 @@ class EstimatorPipeline(ModelPipelineMixin):
 
         """
         last_step = list(steps.values())[-1]
-        print(type(self))
-        print(type(last_step))
         if isinstance(last_step, type(self)):
             last_step = self.get_estimator(last_step)
         return last_step

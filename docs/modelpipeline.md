@@ -1,6 +1,6 @@
 # Pipeline
 
-::: model_chassis.model_pipeline.pipeline.ModelPipeline
+::: model_chassis.model_pipeline.pipeline.ModelPipelineMixin
     options:
         parameter_headings: false
         show_root_full_path: false

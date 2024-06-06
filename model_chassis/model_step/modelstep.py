@@ -38,6 +38,9 @@ class ModelStep:
         self._is_fitted = True
         return self
 
+    def __str__(self) -> str:
+        return self.modelcomponent.__class__.__name__
+
     def _check_is_fitted(self) -> bool:
         """
         Checks if the estimator is fitted.

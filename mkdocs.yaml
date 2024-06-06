@@ -34,6 +34,8 @@ theme:
 
 plugins:
   - search
+  - mkdocs-jupyter:
+          execute: true
   - mkdocstrings:
       default_handler: python
 
