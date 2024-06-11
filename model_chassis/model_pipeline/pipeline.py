@@ -75,48 +75,62 @@ class ModelPipelineMixin(ABC):
         _step_type = self.check_last_step()
         return _step_type == check_type
 
+    # Find the maximum length of the keys for formatting
+    def _get_max_str_lengths(self, pipeline_steps_dict, parent_key=""):
+        """
+        Recursively calculates the maximum lengths of the keys and values in a dictionary.
+
+        Args:
+            pipeline_steps_dict (dict): The dictionary to calculate the maximum lengths for.
+            parent_key (str, optional): The parent key to prepend to the current key. Defaults to "".
+
+        Returns:
+            tuple: A tuple containing the maximum key length and the maximum value length.
+        """
+        max_key_length = 0
+        max_val_length = 0
+        for k, v in pipeline_steps_dict.items():
+            new_key = f"{parent_key}.{k}" if parent_key else k
+            if isinstance(v, ModelPipelineMixin):
+                key_len, val_len = self._get_max_str_lengths(v.steps, new_key)
+            else:
+                key_len = len(new_key)
+                val_len = len(str(v))
+            max_key_length = max(max_key_length, key_len)
+            max_val_length = max(max_val_length, val_len)
+        return max_key_length, max_val_length
+
     def __str__(self):
-        def dict_as_table_simple(data_dict, parent_key=""):
-            # Find the maximum length of the keys for formatting
-            def get_max_lengths(d, parent_key=""):
-                d = d.steps
-                max_key_length = 0
-                max_val_length = 0
-                for k, v in d.items():
-                    new_key = f"{parent_key}.{k}" if parent_key else k
-                    if isinstance(v, ModelPipelineMixin):
-                        key_len, val_len = get_max_lengths(v, new_key)
-                    else:
-                        key_len = len(new_key)
-                        val_len = len(str(v))
-                    max_key_length = max(max_key_length, key_len)
-                    max_val_length = max(max_val_length, val_len)
-                return max_key_length, max_val_length
+        """
+        Returns a string representation of the ModelPipelineMixin object.
 
-            max_key_length, max_val_length = get_max_lengths(data_dict, parent_key)
+        The string representation includes a table with the keys and values of the nested steps in the ModelPipelineMixin object.
 
-            # Create the header
-            table_str = (
-                f"{'Key'.ljust(max_key_length)} | {'Value'.ljust(max_val_length)}\n"
-            )
-            table_str += "-" * (max_key_length + max_val_length + 3) + "\n"
+        Returns:
+            str: A string representation of the ModelPipelineMixin object.
+        """
 
-            # Append each key-value pair
-            def append_nested(d, parent_key=""):
-                nonlocal table_str
-                d = d.steps
-                for k, v in d.items():
-                    new_key = f"{parent_key}.{k}" if parent_key else k
-                    if isinstance(v, ModelPipelineMixin):
-                        append_nested(v, new_key)
-                    else:
-                        table_str += f"{new_key.ljust(max_key_length)} | {str(v).ljust(max_val_length)}\n"
+        # Append each key-value pair
+        def append_nested(d, parent_key=""):
+            nonlocal table_str
+            for k, v in d.items():
+                new_key = f"{parent_key}.{k}" if parent_key else k
+                if isinstance(v, ModelPipelineMixin):
+                    append_nested(v.steps, new_key)
+                else:
+                    table_str += f"{new_key.ljust(max_key_length)} | {str(v).ljust(max_val_length)}\n"
 
-            append_nested(data_dict, parent_key)
-            return table_str
+        parent_key = ""
+        max_key_length, max_val_length = self._get_max_str_lengths(
+            self.steps, parent_key
+        )
 
-        # Replace `self` with the actual dictionary you want to format
-        return dict_as_table_simple(self)
+        # Create the header
+        table_str = f"{'Key'.ljust(max_key_length)} | {'Value'.ljust(max_val_length)}\n"
+        table_str += "-" * (max_key_length + max_val_length + 3) + "\n"
+
+        append_nested(self.steps, parent_key)
+        return table_str
 
 
 class TransformerPipeline(ModelPipelineMixin):

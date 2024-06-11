@@ -1,0 +1,41 @@
+RFClassifier: &RF
+  RFClass:
+    _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      max_depth:
+        trial_type: int
+        search_space:
+          - 100
+          - 10000
+        default_value: 10
+      n_estimators:
+        trial_type: int
+        search_space:
+          - 10
+          - 10000
+        default_value: 100
+    modelcomponent: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true
+
+RFClassifier2: &RF2
+  RFClass2:
+    _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      max_depth:
+        trial_type: int
+        search_space:
+          - 100
+          - 10000
+        default_value: 10
+      n_estimators:
+        trial_type: int
+        search_space:
+          - 10
+          - 10000
+        default_value: 100
+    modelcomponent: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true
