@@ -1,6 +1,10 @@
 site_name: Model Chassis
 nav:
   - Home: index.md
+  - Code:
+    - Steps: modelstep.md
+    - Pipeline: modelpipeline.md
+
 
 
 theme:
@@ -28,10 +32,12 @@ theme:
               icon: material/toggle-switch
               name: Switch to light mode
 
-
 plugins:
   - search
-
+  - mkdocs-jupyter:
+          execute: true
+  - mkdocstrings:
+      default_handler: python
 
 
 markdown_extensions:

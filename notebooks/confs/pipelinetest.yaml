@@ -1,0 +1,59 @@
+estimatorsteps: &Est
+  scaler: 
+    _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: StandardScaler
+    modelcomponent: 
+      _target_: sklearn.preprocessing.StandardScaler
+      _partial_: true
+    hyperparameters:
+      with_mean:
+        trial_type: bool
+        default_value: true
+
+ScalarPipeline: &sclpipe
+  scaler_pipeline: 
+    _target_: model_chassis.model_pipeline.pipeline.TransformerPipeline
+    steps:
+      <<: *Est
+
+RFClassifier: &RF
+  RFClass:
+    _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      n_estimators:
+        trial_type: int_
+        search_space:
+        - 10
+        - 100
+      max_depth:
+        trial_type: int_
+        search_space:
+        - 10
+        - 100
+        default_value: 10
+    modelcomponent: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true
+
+SCALERSTEP: &SS
+  scaler2: 
+    _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: StandardScaler
+    modelcomponent: 
+      _target_: sklearn.preprocessing.StandardScaler
+      _partial_: true
+    hyperparameters:
+      with_mean:
+        trial_type: bool
+        default_value: true
+
+
+model_steps: 
+  _target_: model_chassis.model_pipeline.pipeline.EstimatorPipeline
+  steps:
+    <<: *sclpipe
+    <<: *SS
+    <<: *RF
+      
+          
