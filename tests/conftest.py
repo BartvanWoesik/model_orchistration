@@ -1,6 +1,7 @@
-import pytest
 import numpy as np
+import pytest
 from sklearn.linear_model import LogisticRegression
+
 from model_chassis.model_step.modelstep import EstimatorStep
 
 

@@ -1,4 +1,5 @@
 from typing import Any, Self
+
 from numpy import ndarray
 
 

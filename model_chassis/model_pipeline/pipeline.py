@@ -1,7 +1,9 @@
-from numpy import ndarray
 from abc import ABC, abstractmethod
 from typing import Any, Self
-from model_chassis.model_step.modelstep import ModelStep, TransformerStep, EstimatorStep
+
+from numpy import ndarray
+
+from model_chassis.model_step.modelstep import EstimatorStep, ModelStep, TransformerStep
 
 
 class ModelPipelineMixin(ABC):

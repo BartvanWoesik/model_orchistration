@@ -1,8 +1,8 @@
 import pytest
-
 from sklearn.preprocessing import StandardScaler
-from model_chassis.model_step.modelstep import TransformerStep
+
 from model_chassis.model_pipeline.pipeline import EstimatorPipeline, TransformerPipeline
+from model_chassis.model_step.modelstep import TransformerStep
 
 
 @pytest.mark.unit
