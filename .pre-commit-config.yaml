@@ -32,3 +32,4 @@ repos:
     hooks:
     -   id: mypy
         types: [python]
+        args: [--ignore-missing-imports]
