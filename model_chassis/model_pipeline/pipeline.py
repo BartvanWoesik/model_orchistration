@@ -263,9 +263,9 @@ class EstimatorPipeline(ModelPipelineMixin):
 
         """
         # Everything is an transformer except the last step
-        for _, step in self.steps.items():
-            if hasattr(step, "predict"):
-                X = step.predict(X)
+        for _, step in list(self.steps.items())[:-1]:
+            X = step.transform(X)
+        X = list(self.steps.values())[-1].predict(X)
         return X
 
     def transform(self, X: ndarray) -> ndarray:
