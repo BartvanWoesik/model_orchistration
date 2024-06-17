@@ -2,6 +2,8 @@ from typing import Any
 
 from hydra.utils import instantiate
 
+from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
+
 DEFAULT_KEY = "default_value"
 HYPERPARAMETERS_KEY = "hyperparameters"
 
@@ -27,7 +29,7 @@ class PipelineMold:
         set_hyperparameters(self, config, new_values, path=""): Sets the hyperparameters in the configuration with new values.
     """
 
-    def __init__(self, config, default=True):
+    def __init__(self, config, collector: ParamCollectorBase):
         """
         Initializes a new instance of the PipelineMold class.
 
@@ -35,68 +37,9 @@ class PipelineMold:
             config (dict): The configuration for the pipeline.
             default (bool, optional): Indicates whether to use default hyperparameters. Defaults to True.
         """
-        if default:
-            self.hyperparameters = self.find_default_hyperparameters(config.copy())
-        else:
-            self.hyperparameters = self.find_hyperparameters(config)
-        self.model_config = self.set_hyperparameters(
-            config.copy(), self.hyperparameters
-        )
 
-    def get_pipeline(self):
-        """
-        Returns the instantiated pipeline.
-
-        Returns:
-            object: The instantiated pipeline.
-        """
-        return instantiate(self.model_config)
-
-    def find_hyperparameters(self, config, path=""):
-        """
-        Recursively finds all hyperparameters in the configuration.
-
-        Args:
-            config (dict): The configuration to search for hyperparameters.
-            path (str, optional): The current path in the configuration. Defaults to "".
-
-        Returns:
-            dict: A dictionary containing all the found hyperparameters.
-        """
-        hyperparameters = {}
-        for key, value in config.items():
-            new_path = f"{path}/{key}" if path else key
-            if key == HYPERPARAMETERS_KEY:
-                hyperparameters[new_path] = value.copy()
-            elif isinstance(value, dict):
-                hyperparameters.update(self.find_hyperparameters(value, new_path))
-        return hyperparameters
-
-    def find_default_hyperparameters(self, config: dict[str, Any], path=""):
-        """
-        Finds the default hyperparameters in the configuration.
-
-        Args:
-            config (dict): The configuration to search for default hyperparameters.
-            path (str, optional): The current path in the configuration. Defaults to "".
-
-        Returns:
-            dict: A dictionary containing the default hyperparameters.
-        """
-        hyperparameters = {}
-        for key, value in config.items():
-            new_path = f"{path}/{key}" if path else key
-            if key == HYPERPARAMETERS_KEY:
-                # Extract only the default values
-                default_values = {
-                    k: v[DEFAULT_KEY] for k, v in value.items() if DEFAULT_KEY in v
-                }
-                hyperparameters[new_path] = default_values
-            elif isinstance(value, dict):
-                hyperparameters.update(
-                    self.find_default_hyperparameters(value, new_path)
-                )
-        return hyperparameters
+        self.hyperparameters = collector.get_default_hyperparameters(config)
+        self.model_config = self.set_hyperparameters(config, self.hyperparameters)
 
     def set_hyperparameters(
         self, config: dict[str, Any], new_values: dict[str, Any], path=""
@@ -124,3 +67,12 @@ class PipelineMold:
                 new_path = f"{path}[{i}]"
                 self.set_hyperparameters(value, new_values, new_path)
         return config
+
+    def get_pipeline(self):
+        """
+        Returns the instantiated pipeline.
+
+        Returns:
+            object: The instantiated pipeline.
+        """
+        return instantiate(self.model_config)

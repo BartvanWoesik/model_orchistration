@@ -3,8 +3,14 @@ from copy import deepcopy
 import pytest
 import yaml
 
+from model_chassis.model_pipeline.paramcollect import ParamCollector
 from model_chassis.model_pipeline.pipeline import ModelPipelineMixin
 from model_chassis.model_pipeline.pipelinemold import PipelineMold
+
+
+@pytest.fixture
+def param_collect():
+    return ParamCollector()
 
 
 @pytest.fixture
@@ -15,8 +21,8 @@ def pipeline_mold_config():
 
 
 @pytest.fixture
-def pipeline_mold(pipeline_mold_config):
-    return PipelineMold(deepcopy(pipeline_mold_config))
+def pipeline_mold(pipeline_mold_config, param_collect):
+    return PipelineMold(deepcopy(pipeline_mold_config), collector=param_collect)
 
 
 class TestPipelineMold:
@@ -24,8 +30,8 @@ class TestPipelineMold:
         pipeline = pipeline_mold.get_pipeline()
         assert isinstance(pipeline, ModelPipelineMixin)
 
-    def test_find_hyperparameters(self, pipeline_mold, pipeline_mold_config):
-        hyperparameters = pipeline_mold.find_hyperparameters(
+    def test_find_hyperparameters(self, pipeline_mold_config, param_collect):
+        hyperparameters = param_collect.get_hyperparameter_space(
             deepcopy(pipeline_mold_config)
         )
         assert hyperparameters == {
@@ -49,8 +55,8 @@ class TestPipelineMold:
             },
         }
 
-    def test_find_default_hyperparameters(self, pipeline_mold, pipeline_mold_config):
-        default_hyperparameters = pipeline_mold.find_default_hyperparameters(
+    def test_find_default_hyperparameters(self, param_collect, pipeline_mold_config):
+        default_hyperparameters = param_collect.get_default_hyperparameters(
             deepcopy(pipeline_mold_config)
         )
 

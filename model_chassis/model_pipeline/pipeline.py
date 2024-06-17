@@ -233,7 +233,7 @@ class EstimatorPipeline(ModelPipelineMixin):
         assert self.validate_last_step(
             check_type=EstimatorStep
         ), "The last step in the pipeline must be a Estimator."
-        self.estimators = self.return_last_step()
+        self.estimator = self.return_last_step()
 
     def fit(self, X: ndarray, y: list) -> Self:
         """
@@ -264,8 +264,12 @@ class EstimatorPipeline(ModelPipelineMixin):
         """
         # Everything is an transformer except the last step
         for _, step in list(self.steps.items())[:-1]:
+            assert isinstance(
+                step, TransformerStep | ModelPipelineMixin
+            ), "The step must be a ModelStep or ModelPipeline."
             X = step.transform(X)
-        X = list(self.steps.values())[-1].predict(X)
+
+        X = self.estimator.predict(X)
         return X
 
     def transform(self, X: ndarray) -> ndarray:
