@@ -11,12 +11,12 @@ from model_chassis.model_pipeline.pipelinemold import PipelineMold
 def pipeline_mold_config():
     with open("tests/pipelinemoldtest.yaml", "r") as file:
         config = yaml.safe_load(file)
-    return deepcopy(config["model_steps"])
+    return config["model_steps"]
 
 
 @pytest.fixture
 def pipeline_mold(pipeline_mold_config):
-    return PipelineMold(pipeline_mold_config)
+    return PipelineMold(deepcopy(pipeline_mold_config))
 
 
 class TestPipelineMold:
@@ -25,7 +25,10 @@ class TestPipelineMold:
         assert isinstance(pipeline, ModelPipelineMixin)
 
     def test_find_hyperparameters(self, pipeline_mold, pipeline_mold_config):
-        hyperparameters = pipeline_mold.find_hyperparameters(pipeline_mold_config)
+        hyperparameters = pipeline_mold.find_hyperparameters(
+            deepcopy(pipeline_mold_config)
+        )
+        print(hyperparameters)
         assert hyperparameters == {
             "steps/scaler_pipeline/steps/scaler/hyperparameters": {
                 "with_mean": {"trial_type": "bool", "default_value": True}
@@ -34,7 +37,11 @@ class TestPipelineMold:
                 "with_mean": {"trial_type": "bool", "default_value": True}
             },
             "steps/RFClass/hyperparameters": {
-                "n_estimators": {"trial_type": "int_", "search_space": [10, 100]},
+                "n_estimators": {
+                    "trial_type": "int_",
+                    "search_space": [10, 100],
+                    "default_value": 10,
+                },
                 "max_depth": {
                     "trial_type": "int_",
                     "search_space": [10, 100],
