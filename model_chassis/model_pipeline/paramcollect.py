@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+from omegaconf.dictconfig import DictConfig
+
 
 class ParamCollectorBase(ABC):
     @abstractmethod
@@ -58,7 +60,7 @@ class ParamCollector(ParamCollectorBase):
                     if self.DEFAULT_KEY in v
                 }
                 hyperparameters[new_path] = default_values
-            elif isinstance(value, dict):
+            elif isinstance(value, dict | DictConfig):
                 hyperparameters.update(
                     self.get_default_hyperparameters(value, new_path)
                 )

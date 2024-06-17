@@ -1,6 +1,8 @@
+from copy import deepcopy
 from typing import Any
 
 from hydra.utils import instantiate
+from omegaconf.dictconfig import DictConfig
 
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
 
@@ -37,9 +39,10 @@ class PipelineMold:
             config (dict): The configuration for the pipeline.
             default (bool, optional): Indicates whether to use default hyperparameters. Defaults to True.
         """
-
-        self.hyperparameters = collector.get_default_hyperparameters(config)
-        self.model_config = self.set_hyperparameters(config, self.hyperparameters)
+        self._config = deepcopy(config)
+        self.hyperparameters = collector.get_default_hyperparameters(self._config)
+        # Because the recursrive behavior we need to pass the arguments here
+        self.model_config = self.set_hyperparameters(self._config, self.hyperparameters)
 
     def set_hyperparameters(
         self, config: dict[str, Any], new_values: dict[str, Any], path=""
@@ -55,7 +58,7 @@ class PipelineMold:
         Returns:
             dict or list: The updated configuration.
         """
-        if isinstance(config, dict):
+        if isinstance(config, dict | DictConfig):
             for key, value in config.items():
                 new_path = f"{path}/{key}" if path else key
                 if new_path in new_values:
