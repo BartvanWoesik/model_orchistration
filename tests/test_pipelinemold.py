@@ -28,7 +28,6 @@ class TestPipelineMold:
         hyperparameters = pipeline_mold.find_hyperparameters(
             deepcopy(pipeline_mold_config)
         )
-        print(hyperparameters)
         assert hyperparameters == {
             "steps/scaler_pipeline/steps/scaler/hyperparameters": {
                 "with_mean": {"trial_type": "bool", "default_value": True}
@@ -48,4 +47,15 @@ class TestPipelineMold:
                     "default_value": 10,
                 },
             },
+        }
+
+    def test_find_default_hyperparameters(self, pipeline_mold, pipeline_mold_config):
+        default_hyperparameters = pipeline_mold.find_default_hyperparameters(
+            deepcopy(pipeline_mold_config)
+        )
+
+        assert default_hyperparameters == {
+            "steps/scaler_pipeline/steps/scaler/hyperparameters": {"with_mean": True},
+            "steps/scaler2/hyperparameters": {"with_mean": True},
+            "steps/RFClass/hyperparameters": {"n_estimators": 10, "max_depth": 10},
         }
