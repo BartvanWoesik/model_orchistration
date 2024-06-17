@@ -5,6 +5,11 @@ from hydra.utils import instantiate
 DEFAULT_KEY = "default_value"
 HYPERPARAMETERS_KEY = "hyperparameters"
 
+# Todo: This is now actuallty the param collector and thus should be renamed so
+# This means we still have to create a pipelinemold, also the paramcollector should inherrit from a paramcollector interface, so we can easily change the config structure
+# Without the rest of the code breaking.
+# Also modelstepmold is neaceasry, but will only be used in test situations.
+
 
 class PipelineMold:
     """
