@@ -1,15 +1,15 @@
 trigger:
-- main
-- develop
+  - main
+  - develop
 
 pool:
   vmImage: ubuntu-latest
 
 resources:
-
   repositories:
     - repository: workflow_chassis
       type: git
       name: Chassis/workflow_chassis
+
 jobs:
-- template: workflows/pytest.yaml@workflow_chassis
+  - template: workflows/pytest.yaml@workflow_chassis
