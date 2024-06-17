@@ -1,6 +1,7 @@
 # Repo: Contoso/WindowsProduct
 # File: azure-pipelines.yml
 
+
 trigger:
 - main
 
