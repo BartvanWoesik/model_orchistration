@@ -34,4 +34,4 @@ repos:
             entry: isort
             language: system
             types: [python]
-            args: [--check,--profile=black]
+            args: [--profile=black]
