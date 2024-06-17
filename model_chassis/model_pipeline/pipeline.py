@@ -1,7 +1,9 @@
-import numpy as np
 from abc import ABC, abstractmethod
-from typing import Dict, Union, List, Any, Self
-from model_chassis.model_step.modelstep import ModelStep, TransformerStep, EstimatorStep
+from typing import Any, Self
+
+from numpy import ndarray
+
+from model_chassis.model_step.modelstep import EstimatorStep, ModelStep, TransformerStep
 
 
 class ModelPipelineMixin(ABC):
@@ -20,6 +22,8 @@ class ModelPipelineMixin(ABC):
         transform: Transforms the input data using the fitted pipeline.
     """
 
+    steps: dict[str, "ModelPipelineMixin"] | dict[str, ModelStep]
+
     @property
     def stepnames(self):
         """
@@ -31,21 +35,21 @@ class ModelPipelineMixin(ABC):
         return list(self.steps.keys())
 
     @abstractmethod
-    def fit(self, X: np.array, y: List):
+    def fit(self, X: ndarray, y: list):
         """
         Fits the pipeline to the training data.
         """
         pass
 
     @abstractmethod
-    def fit_tranform(self, X: np.array, y: List):
+    def fit_transform(self, X: ndarray, y: list):
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
         """
         pass
 
     @abstractmethod
-    def transform(self, X: np.array):
+    def transform(self, X: ndarray):
         """
         Transforms the input data X using the fitted pipeline.
         """
@@ -65,6 +69,13 @@ class ModelPipelineMixin(ABC):
         else:
             return type(last_step)
 
+    def return_last_step(self):
+        last_step = list(self.steps.values())[-1]
+        if isinstance(last_step, ModelPipelineMixin):
+            return last_step.check_last_step()
+        else:
+            return last_step
+
     def validate_last_step(self, check_type: Any) -> bool:
         """
         Check if the last step in the pipeline is a transformer.
@@ -76,7 +87,7 @@ class ModelPipelineMixin(ABC):
         return _step_type == check_type
 
     # Find the maximum length of the keys for formatting
-    def _get_max_str_lengths(self, pipeline_steps_dict, parent_key=""):
+    def _get_max_str_lengths(self, pipeline_steps_dict: dict, parent_key: str = ""):
         """
         Recursively calculates the maximum lengths of the keys and values in a dictionary.
 
@@ -146,13 +157,13 @@ class TransformerPipeline(ModelPipelineMixin):
         transform(X): Transform the data using the pipeline.
     """
 
-    def __init__(self, steps: Union[Dict[str, ModelStep], Dict[str, Self]]):
+    def __init__(self, steps: dict[str, ModelPipelineMixin] | dict[str, ModelStep]):
         self.steps = steps
         assert self.validate_last_step(
             check_type=TransformerStep
         ), "The last step in the pipeline must be a transformer."
 
-    def fit(self, X: np.array, y: List) -> "TransformerPipeline":
+    def fit(self, X: ndarray, y: list) -> Self:
         """
         Fit the pipeline to the training data.
 
@@ -167,7 +178,7 @@ class TransformerPipeline(ModelPipelineMixin):
             step.fit(X, y)
         return self
 
-    def fit_tranform(self, X: np.array, y: List) -> np.array:
+    def fit_transform(self, X: ndarray, y: list) -> ndarray:
         """
         Fits the model to the training data and transforms the input data.
 
@@ -182,21 +193,7 @@ class TransformerPipeline(ModelPipelineMixin):
         self.fit(X, y)
         return self.transform(X)
 
-    def predict(self, X: np.array) -> np.array:
-        """
-        Make predictions using the pipeline.
-
-        Parameters:
-            X: The input features.
-
-        Returns:
-            X: The predicted values.
-        """
-        for _, step in self.steps.items():
-            X = step.predict(X)
-        return X
-
-    def transform(self, X: np.array) -> np.array:
+    def transform(self, X: ndarray) -> ndarray:
         """
         Transform the data using the pipeline.
 
@@ -207,7 +204,9 @@ class TransformerPipeline(ModelPipelineMixin):
             X: The transformed data.
         """
         for _, step in self.steps.items():
-            X = step.transform(X)
+            if hasattr(step, "transform"):
+                X = step.transform(X)
+
         return X
 
 
@@ -229,16 +228,14 @@ class EstimatorPipeline(ModelPipelineMixin):
         get_estimator(steps): Returns the last estimator in the pipeline.
     """
 
-    def __init__(
-        self, steps: Union[Dict[str, ModelStep], Dict[str, Self | TransformerPipeline]]
-    ):
+    def __init__(self, steps: dict[str, ModelPipelineMixin] | dict[str, ModelStep]):
         self.steps = steps
-        self.estimators = self.get_estimator(steps)
         assert self.validate_last_step(
             check_type=EstimatorStep
         ), "The last step in the pipeline must be a Estimator."
+        self.estimators = self.return_last_step()
 
-    def fit(self, X: np.array, y: List) -> "EstimatorPipeline":
+    def fit(self, X: ndarray, y: list) -> Self:
         """
         Fits the pipeline to the given input data X and target variable y.
 
@@ -254,7 +251,7 @@ class EstimatorPipeline(ModelPipelineMixin):
             step.fit(X, y)
         return self
 
-    def predict(self, X: np.array) -> np.array:
+    def predict(self, X: ndarray) -> ndarray:
         """
         Makes predictions using the fitted pipeline on the input data X.
 
@@ -271,7 +268,7 @@ class EstimatorPipeline(ModelPipelineMixin):
         X = list(self.steps.values())[-1].predict(X)
         return X
 
-    def transform(self, X: np.array) -> np.array:
+    def transform(self, X: ndarray) -> ndarray:
         """
         Transforms the input data X using the fitted pipeline.
 
@@ -284,10 +281,11 @@ class EstimatorPipeline(ModelPipelineMixin):
         """
         # Everything is an transformer except the last step, so we can transform all the steps except the last one
         for _, step in list(self.steps.items())[:-1]:
-            X = step.transform(X)
+            if hasattr(step, "transform"):
+                X = step.transform(X)
         return X
 
-    def fit_tranform(self, X: np.array, y: List) -> np.array:
+    def fit_transform(self, X: ndarray, y: list) -> ndarray:
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
 
@@ -301,36 +299,3 @@ class EstimatorPipeline(ModelPipelineMixin):
         """
         self.fit(X, y)
         return self.transform(X)
-
-    def fit_predict(self, X: np.array, y: List) -> np.array:
-        """
-        Fits the pipeline to the given input data X and target variable y, then makes predictions using the fitted pipeline.
-
-        Parameters:
-            X: The input data.
-            y: The target variable.
-
-        Returns:
-            X: The predicted values.
-
-        """
-        self.fit(X, y)
-        return self.predict(X)
-
-    def get_estimator(
-        self, steps: Union[Dict[str, ModelStep], Dict[str, Self]]
-    ) -> ModelStep:
-        """
-        Returns the last estimator in the pipeline.
-
-        Parameters:
-            steps: The steps of the pipeline.
-
-        Returns:
-            last_step: The last estimator in the pipeline.
-
-        """
-        last_step = list(steps.values())[-1]
-        if isinstance(last_step, type(self)):
-            last_step = self.get_estimator(last_step)
-        return last_step

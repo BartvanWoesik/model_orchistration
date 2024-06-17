@@ -1,9 +1,10 @@
+from functools import partial
+
+import optuna
 import yaml
 from hydra.utils import instantiate
-import optuna
-from sklearn.metrics import accuracy_score
 from sklearn.datasets import make_classification
-from functools import partial
+from sklearn.metrics import accuracy_score
 
 with open("notebooks/pipelinetest.yaml", "r") as file:
     data = yaml.safe_load(file)

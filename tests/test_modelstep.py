@@ -1,5 +1,7 @@
 import pytest
 
+from model_chassis.model_step.modelstep import NotFittedError
+
 
 @pytest.mark.unit
 class TestEstimatorStep:
@@ -30,3 +32,9 @@ class TestEstimatorStep:
     def test_estimator_step_check_is_fitted(self, get_estimator_step):
         step = get_estimator_step
         assert step._check_is_fitted() is False
+
+    def test_not_fitted_error(self, train_data, get_estimator_step):
+        X, _ = train_data
+        step = get_estimator_step
+        with pytest.raises(NotFittedError):
+            step.predict(X)

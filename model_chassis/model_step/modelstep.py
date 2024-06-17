@@ -1,5 +1,16 @@
-from typing import Dict, AnyStr, List, Any, Self
-import numpy as np
+from typing import Any, Self
+
+from numpy import ndarray
+
+
+class NotFittedError(Exception):
+    """Exception raised when an Step is not fitted."""
+
+    def __init__(self, step_name: str):
+        message: str = "Step is not fitted."
+        self.step_name = step_name
+        self.message = f"{message} Step: {step_name}"
+        super().__init__(self.message)
 
 
 class ModelStep:
@@ -10,7 +21,12 @@ class ModelStep:
         name (str): The name of the model step.
     """
 
-    def __init__(self, name: AnyStr, modelcomponent: Any, hyperparameters: Dict = None):
+    def __init__(
+        self,
+        name: str,
+        modelcomponent: Any,
+        hyperparameters: dict[str, Any] | None = None,
+    ):
         """
         Initializes a new instance of the ModelStep class.
 
@@ -18,15 +34,15 @@ class ModelStep:
             name (str): The name of the model step.
             hyperparameters (Dict, optional): The hyperparameters for the model step. Defaults to None.
         """
-        self.name = name
-        self._is_fitted = False
+        self.name: str = name
+        self._is_fitted: bool = False
         if hyperparameters is None:
-            self.hyperparameters = {}
-        else:
-            self.hyperparameters = hyperparameters
+            hyperparameters = {}
+
+        self.hyperparameters: dict = hyperparameters
         self.modelcomponent = modelcomponent(**self.hyperparameters)
 
-    def fit(self, X: np.array, y: List) -> Self:
+    def fit(self, X: ndarray, y: list) -> Self:
         """
         Fits the model step to the given input data.
 
@@ -55,6 +71,23 @@ class ModelStep:
             raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
         return object.__new__(cls)
 
+    def predict(self, X: ndarray) -> ndarray:
+        """
+        Makes predictions using the fitted estimator.
+
+        Parameters:
+            X: The input features.
+
+        Returns:
+            predictions: The predicted values.
+        """
+        if not self._check_is_fitted():
+            raise NotFittedError(self.name)
+        if hasattr(self.modelcomponent, "predict"):
+            return self.modelcomponent.predict(X)
+        else:
+            raise AttributeError("Estimator does not have 'predict' method.")
+
 
 class EstimatorStep(ModelStep):
     """
@@ -75,7 +108,7 @@ class EstimatorStep(ModelStep):
         predict_proba(X): Computes class probabilities using the fitted estimator.
     """
 
-    def predict(self, X: np.array) -> np.array:
+    def predict(self, X: ndarray) -> ndarray:
         """
         Makes predictions using the fitted estimator.
 
@@ -85,13 +118,14 @@ class EstimatorStep(ModelStep):
         Returns:
             predictions: The predicted values.
         """
-        assert self._check_is_fitted(), "Estimator is not fitted."
+        if not self._check_is_fitted():
+            raise NotFittedError(self.name)
         if hasattr(self.modelcomponent, "predict"):
             return self.modelcomponent.predict(X)
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
 
-    def predict_proba(self, X: np.array) -> np.array:
+    def predict_proba(self, X: ndarray) -> ndarray:
         """
         Computes class probabilities using the fitted estimator.
 
@@ -101,7 +135,8 @@ class EstimatorStep(ModelStep):
         Returns:
             probabilities: The class probabilities.
         """
-        assert self._check_is_fitted(), "Estimator is not fitted."
+        if not self._check_is_fitted():
+            raise NotFittedError(self.name)
         if hasattr(self.modelcomponent, "predict_proba"):
             return self.modelcomponent.predict_proba(X)
         else:
@@ -128,7 +163,7 @@ class TransformerStep(ModelStep):
 
     """
 
-    def transform(self, X: np.array) -> np.array:
+    def transform(self, X: ndarray) -> ndarray:
         """
         Applies the fitted transformer to the data.
 
@@ -142,5 +177,6 @@ class TransformerStep(ModelStep):
             AssertionError: If the transformer is not fitted.
 
         """
-        assert self._check_is_fitted(), "Transformer is not fitted."
+        if not self._check_is_fitted():
+            raise NotFittedError(self.name)
         return self.modelcomponent.transform(X)

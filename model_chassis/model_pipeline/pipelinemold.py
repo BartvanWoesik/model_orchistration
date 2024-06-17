@@ -1,5 +1,6 @@
-from hydra.utils import instantiate
+from typing import Any
 
+from hydra.utils import instantiate
 
 DEFAULT_KEY = "default_value"
 HYPERPARAMETERS_KEY = "hyperparameters"
@@ -30,10 +31,12 @@ class PipelineMold:
             default (bool, optional): Indicates whether to use default hyperparameters. Defaults to True.
         """
         if default:
-            self.hyperparameters = self.find_default_hyperparameters(config)
+            self.hyperparameters = self.find_default_hyperparameters(config.copy())
         else:
             self.hyperparameters = self.find_hyperparameters(config)
-        self.model_config = self.set_hyperparameters(config, self.hyperparameters)
+        self.model_config = self.set_hyperparameters(
+            config.copy(), self.hyperparameters
+        )
 
     def get_pipeline(self):
         """
@@ -64,7 +67,7 @@ class PipelineMold:
                 hyperparameters.update(self.find_hyperparameters(value, new_path))
         return hyperparameters
 
-    def find_default_hyperparameters(self, config, path=""):
+    def find_default_hyperparameters(self, config: dict[str, Any], path=""):
         """
         Finds the default hyperparameters in the configuration.
 
@@ -85,10 +88,14 @@ class PipelineMold:
                 }
                 hyperparameters[new_path] = default_values
             elif isinstance(value, dict):
-                hyperparameters.update(self.find_hyperparameters(value, new_path))
+                hyperparameters.update(
+                    self.find_default_hyperparameters(value, new_path)
+                )
         return hyperparameters
 
-    def set_hyperparameters(self, config, new_values, path=""):
+    def set_hyperparameters(
+        self, config: dict[str, Any], new_values: dict[str, Any], path=""
+    ):
         """
         Sets the hyperparameters in the configuration with new values.
 

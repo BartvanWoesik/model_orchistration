@@ -4,11 +4,17 @@ nav:
   - Code:
     - Steps: modelstep.md
     - Pipeline: modelpipeline.md
+    - Diagram: classdiagram.md
+  - Demo:
+    - Model Step: notebooks/ModelStep.ipynb
+    - Model Pipeline: notebooks/ModelPipeline.ipynb
 
 
 
 theme:
   name: material
+  logo: img/i4talent-logo.png
+  favicon: img/favicon.ico
   features:
         - content.tabs.link
         - content.code.copy
@@ -19,18 +25,22 @@ theme:
         - navigation.sections
         - navigation.expand
 
-  palette:
-        - media: "(prefers-color-scheme: light)"
-          scheme: default
-          toggle:
-              icon: material/toggle-switch-off-outline
-              name: Switch to dark mode
 
-        - media: "(prefers-color-scheme: dark)"
-          scheme: slate
-          toggle:
-              icon: material/toggle-switch
-              name: Switch to light mode
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+          icon: material/toggle-switch-off-outline
+          name: Switch to dark mode
+      primary: deep orange
+      accent: blue
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+          icon: material/toggle-switch
+          name: Switch to light mode
+      primary: deep orange 
+      accent: blue
 
 plugins:
   - search
