@@ -2,9 +2,9 @@ site_name: Model Chassis
 nav:
   - Home: index.md
   - Code:
-    - Steps: model/modelstep.md
-    - Pipeline: model/modelpipeline.md
-    - Diagram: model/classdiagram.md
+    - Steps: modelstep.md
+    - Pipeline: modelpipeline.md
+    - Diagram: classdiagram.md
   - Demo:
     - Model Step: notebooks/ModelStep.ipynb
     - Model Pipeline: notebooks/ModelPipeline.ipynb

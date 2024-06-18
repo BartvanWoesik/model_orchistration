@@ -46,6 +46,8 @@ class ModelOrchestrator:
         This method sets the hyperparameters and pipeline steps in the metadata dictionary.
 
         """
+        # Meta data shoudl be limited to the most importent information.
+        # There this could be a seperate class and move this business logic to that class
         self.metadata["hyperparameters"] = self.pipemold.hyperparameters
         self.metadata["commit_message"] = get_git_commit_message()
         self.metadata["pipeline_steps"] = self.pipeline.stepnames
@@ -60,6 +62,7 @@ class ModelOrchestrator:
         """
         return self.collector.get_hyperparameter_space(self.cfg)
 
+    # MetaData en Pipeline should be able to handle storage
     def store_model_meta_data(self):
         """
         Store the model metadata.
