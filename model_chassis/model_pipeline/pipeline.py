@@ -6,7 +6,7 @@ from numpy import ndarray
 from model_chassis.model_step.modelstep import EstimatorStep, ModelStep, TransformerStep
 
 
-class ModelPipelineMixin(ABC):
+class ModelPipelineBase(ABC):
     """
     A base class for defining a model pipeline.
 
@@ -22,7 +22,7 @@ class ModelPipelineMixin(ABC):
         transform: Transforms the input data using the fitted pipeline.
     """
 
-    steps: dict[str, "ModelPipelineMixin"] | dict[str, ModelStep]
+    steps: dict[str, "ModelPipelineBase"] | dict[str, ModelStep]
 
     @property
     def stepnames(self):
@@ -55,6 +55,8 @@ class ModelPipelineMixin(ABC):
         """
         pass
 
+
+class PipeMixin:
     def check_last_step(self):
         """
         Check if the last step in the pipeline is a transformer.
@@ -64,14 +66,14 @@ class ModelPipelineMixin(ABC):
 
         """
         last_step = list(self.steps.values())[-1]
-        if isinstance(last_step, ModelPipelineMixin):
+        if isinstance(last_step, ModelPipelineBase):
             return last_step.check_last_step()
         else:
             return type(last_step)
 
     def return_last_step(self):
         last_step = list(self.steps.values())[-1]
-        if isinstance(last_step, ModelPipelineMixin):
+        if isinstance(last_step, ModelPipelineBase):
             return last_step.check_last_step()
         else:
             return last_step
@@ -102,7 +104,7 @@ class ModelPipelineMixin(ABC):
         max_val_length = 0
         for k, v in pipeline_steps_dict.items():
             new_key = f"{parent_key}.{k}" if parent_key else k
-            if isinstance(v, ModelPipelineMixin):
+            if isinstance(v, ModelPipelineBase):
                 key_len, val_len = self._get_max_str_lengths(v.steps, new_key)
             else:
                 key_len = len(new_key)
@@ -113,12 +115,12 @@ class ModelPipelineMixin(ABC):
 
     def __str__(self):
         """
-        Returns a string representation of the ModelPipelineMixin object.
+        Returns a string representation of the ModelPipelineBase object.
 
-        The string representation includes a table with the keys and values of the nested steps in the ModelPipelineMixin object.
+        The string representation includes a table with the keys and values of the nested steps in the ModelPipelineBase object.
 
         Returns:
-            str: A string representation of the ModelPipelineMixin object.
+            str: A string representation of the ModelPipelineBase object.
         """
 
         # Append each key-value pair
@@ -126,7 +128,7 @@ class ModelPipelineMixin(ABC):
             nonlocal table_str
             for k, v in d.items():
                 new_key = f"{parent_key}.{k}" if parent_key else k
-                if isinstance(v, ModelPipelineMixin):
+                if isinstance(v, ModelPipelineBase):
                     append_nested(v.steps, new_key)
                 else:
                     table_str += f"{new_key.ljust(max_key_length)} | {str(v).ljust(max_val_length)}\n"
@@ -144,7 +146,7 @@ class ModelPipelineMixin(ABC):
         return table_str
 
 
-class TransformerPipeline(ModelPipelineMixin):
+class TransformerPipeline(ModelPipelineBase, PipeMixin):
     """
     A pipeline for transforming data using a series of steps.
 
@@ -157,7 +159,7 @@ class TransformerPipeline(ModelPipelineMixin):
         transform(X): Transform the data using the pipeline.
     """
 
-    def __init__(self, steps: dict[str, ModelPipelineMixin] | dict[str, ModelStep]):
+    def __init__(self, steps: dict[str, ModelPipelineBase] | dict[str, ModelStep]):
         self.steps = steps
         assert self.validate_last_step(
             check_type=TransformerStep
@@ -210,7 +212,7 @@ class TransformerPipeline(ModelPipelineMixin):
         return X
 
 
-class EstimatorPipeline(ModelPipelineMixin):
+class EstimatorPipeline(ModelPipelineBase, PipeMixin):
     """
     A pipeline class for estimating models.
 
@@ -228,12 +230,12 @@ class EstimatorPipeline(ModelPipelineMixin):
         get_estimator(steps): Returns the last estimator in the pipeline.
     """
 
-    def __init__(self, steps: dict[str, ModelPipelineMixin] | dict[str, ModelStep]):
+    def __init__(self, steps: dict[str, ModelPipelineBase] | dict[str, ModelStep]):
         self.steps = steps
         assert self.validate_last_step(
             check_type=EstimatorStep
         ), "The last step in the pipeline must be a Estimator."
-        self.estimators = self.return_last_step()
+        self.estimator = self.return_last_step()
 
     def fit(self, X: ndarray, y: list) -> Self:
         """
@@ -264,8 +266,12 @@ class EstimatorPipeline(ModelPipelineMixin):
         """
         # Everything is an transformer except the last step
         for _, step in list(self.steps.items())[:-1]:
+            assert isinstance(
+                step, TransformerStep | ModelPipelineBase
+            ), "The step must be a ModelStep or ModelPipeline."
             X = step.transform(X)
-        X = list(self.steps.values())[-1].predict(X)
+
+        X = self.estimator.predict(X)
         return X
 
     def transform(self, X: ndarray) -> ndarray:

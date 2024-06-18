@@ -10,6 +10,17 @@ repos:
         args:
         -   --unsafe
     -   id: end-of-file-fixer
+
+# Always run isort before ruff for your own sanity
+-   repo: local
+    hooks:
+        -   id: isort
+            name: isort
+            entry: isort
+            language: system
+            types: [python]
+            args: [--profile=black]
+
 -   repo: https://github.com/charliermarsh/ruff-pre-commit
     rev: v0.1.2
     hooks:
@@ -26,12 +37,3 @@ repos:
   rev: 0.7.1
   hooks:
     - id: nbstripout
-
--   repo: local
-    hooks:
-        -   id: isort
-            name: isort
-            entry: isort
-            language: system
-            types: [python]
-            args: [--check,--profile=black]

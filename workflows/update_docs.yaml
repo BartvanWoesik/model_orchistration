@@ -1,0 +1,40 @@
+#Pipeline to update documentation with every change to the main branch.
+
+trigger:
+  - main
+
+# variables:
+# - group: azure-static-web-apps-delightful-smoke-0e4970703-variable-group
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- group: azure-static-web-apps-agreeable-hill-06143d603-variable-group
+
+steps:
+
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.11'
+
+- checkout: self
+  persistCredentials: true
+
+- script: |
+    python -m pip install --upgrade pip
+    pip install poetry
+    poetry install --no-root
+  displayName: 'Install dependencies'
+
+
+- script: |
+    poetry run mkdocs gh-deploy --force
+    git checkout gh-pages
+  displayName: 'Deploy documentation'
+   
+- task: AzureStaticWebApp@0
+  inputs:
+    azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_HILL_06143D603) 
+    app_location: '/'  
+    output_location: '' 

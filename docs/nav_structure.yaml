@@ -1,5 +1,0 @@
-Model_Chassis:
-  - Home: index.md
-  - Code:
-    - Steps: modelstep.md
-    - Pipeline: modelpipeline.md 
