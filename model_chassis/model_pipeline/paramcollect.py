@@ -10,7 +10,7 @@ class ParamCollectorBase(ABC):
         pass
 
     @abstractmethod
-    def get_default_hyperparameters(sself, config: dict[str, Any], path=""):
+    def get_default_hyperparameters(self, config: dict[str, Any], path=""):
         pass
 
 
@@ -51,8 +51,11 @@ class ParamCollector(ParamCollectorBase):
         """
         hyperparameters = {}
         for key, value in config.items():
-            # use !r because we dont want to decode if we have binary key
-            new_path = f"{path}/{key!r}" if path else key
+            # We cannot have encoded values in the key
+            # Otherwise we need to store which is we have decoded en encode them once we need to go back to the dict.
+            if isinstance(key, bytes):
+                raise ValueError(f"Key {key!r} cannot be bytes, use string format")
+            new_path = f"{path}/{key}" if path else key
             if key == self.HYPERPARAMETERS_KEY:
                 # Extract only the default values
                 default_values = {
