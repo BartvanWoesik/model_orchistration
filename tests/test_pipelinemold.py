@@ -4,7 +4,7 @@ import pytest
 import yaml
 
 from model_chassis.model_pipeline.paramcollect import ParamCollector
-from model_chassis.model_pipeline.pipeline import ModelPipelineMixin
+from model_chassis.model_pipeline.pipeline import ModelPipelineBase
 from model_chassis.model_pipeline.pipelinemold import PipelineMold
 
 
@@ -28,7 +28,7 @@ def pipeline_mold(pipeline_mold_config, param_collect):
 class TestPipelineMold:
     def test_get_pipeline(self, pipeline_mold):
         pipeline = pipeline_mold.get_pipeline()
-        assert isinstance(pipeline, ModelPipelineMixin)
+        assert isinstance(pipeline, ModelPipelineBase)
 
     def test_find_hyperparameters(self, pipeline_mold_config, param_collect):
         hyperparameters = param_collect.get_hyperparameter_space(

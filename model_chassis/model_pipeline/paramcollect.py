@@ -38,7 +38,7 @@ class ParamCollector(ParamCollectorBase):
                 hyperparameters.update(self.get_hyperparameter_space(value, new_path))
         return hyperparameters
 
-    def get_default_hyperparameters(self, config: dict[str, Any], path=""):
+    def get_default_hyperparameters(self, config: dict[str, Any] | DictConfig, path=""):
         """
         Finds the default hyperparameters in the configuration.
 
@@ -51,7 +51,8 @@ class ParamCollector(ParamCollectorBase):
         """
         hyperparameters = {}
         for key, value in config.items():
-            new_path = f"{path}/{key}" if path else key
+            # use !r because we dont want to decode if we have binary key
+            new_path = f"{path}/{key!r}" if path else key
             if key == self.HYPERPARAMETERS_KEY:
                 # Extract only the default values
                 default_values = {

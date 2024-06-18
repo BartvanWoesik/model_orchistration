@@ -7,6 +7,7 @@ from copy import deepcopy
 from typing import Any
 
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
+from model_chassis.model_pipeline.pipeline import ModelPipelineBase
 from model_chassis.model_pipeline.pipelinemold import PipelineMold
 from model_chassis.utils import get_git_commit_message
 
@@ -32,12 +33,12 @@ class ModelOrchestrator:
     def __init__(
         self, cfg: dict[str, Any], collector: ParamCollectorBase, run_name: str
     ) -> None:
-        self.metadata = {}
-        self.metadata["run_name"] = run_name
-        self.collector = collector
-        self.cfg = cfg
-        self.pipemold = PipelineMold(deepcopy(cfg), self.collector)
-        self.pipeline = self.pipemold.get_pipeline()
+        self.metadata: dict = {}
+        self.run_name: str = run_name
+        self.collector: ParamCollectorBase = collector
+        self.cfg: dict = cfg
+        self.pipemold: PipelineMold = PipelineMold(deepcopy(cfg), self.collector)
+        self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
 
     def create_meta_data(self):
         """
@@ -46,11 +47,11 @@ class ModelOrchestrator:
         This method sets the hyperparameters and pipeline steps in the metadata dictionary.
 
         """
-        # Meta data shoudl be limited to the most importent information.
-        # There this could be a seperate class and move this business logic to that class
-        self.metadata["hyperparameters"] = self.pipemold.hyperparameters
-        self.metadata["commit_message"] = get_git_commit_message()
-        self.metadata["pipeline_steps"] = self.pipeline.stepnames
+        self.metadata = ModelMetaData(
+            self.run_name,
+            self.pipeline.stepnames,
+            self.pipemold.hyperparameters,
+        )
 
     def construct_full_param_space(self):
         """
@@ -62,7 +63,6 @@ class ModelOrchestrator:
         """
         return self.collector.get_hyperparameter_space(self.cfg)
 
-    # MetaData en Pipeline should be able to handle storage
     def store_model_meta_data(self):
         """
         Store the model metadata.
@@ -70,8 +70,7 @@ class ModelOrchestrator:
         This method saves the metadata dictionary to a JSON file.
 
         """
-        with open("metadata.json", "w") as f:
-            json.dump(self.metadata, f, indent=4)
+        self.metadata.store()
 
     def store_model_pipeline(self):
         """
@@ -82,3 +81,15 @@ class ModelOrchestrator:
         """
         with open("pipeline.pkl", "wb") as f:
             pickle.dump(self.pipeline, f)
+
+
+class ModelMetaData(dict):
+    def __init__(self, run_name: str, step_names: str, hyperparameters: dict):
+        self["run_name"] = run_name
+        self["commit_message"] = get_git_commit_message()
+        self["pipeline_steps"] = step_names
+        self["hyperparameters"] = hyperparameters
+
+    def store(self):
+        with open("metadata.json", "w") as f:
+            json.dump(self, f, indent=4)
