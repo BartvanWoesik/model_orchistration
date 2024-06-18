@@ -30,7 +30,6 @@ steps:
 
 - script: |
     poetry run mkdocs gh-deploy --force
-    git checkout gh-pages
   displayName: 'Deploy documentation'
    
 - task: AzureStaticWebApp@0
