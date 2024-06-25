@@ -7,9 +7,10 @@ from model_chassis.model_step.modelstep import EstimatorStep
 
 @pytest.fixture
 def train_data():
-    X = np.array([[1, 2], [3, 4]])
-    y = [0, 1]
-    return X, y
+    multiplier = 100
+    X = np.array([[1, 2], [3, 4]] * multiplier)
+    y = [0, 1] * multiplier
+    return np.array(X), np.array(y)
 
 
 @pytest.fixture
