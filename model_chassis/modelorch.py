@@ -6,6 +6,8 @@ import pickle
 from copy import deepcopy
 from typing import Any
 
+from sklearn.metrics import accuracy_score
+
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
 from model_chassis.model_pipeline.pipeline import ModelPipelineBase
 from model_chassis.model_pipeline.pipelinemold import PipelineMold
@@ -31,7 +33,11 @@ class ModelOrchestrator:
     """
 
     def __init__(
-        self, cfg: dict[str, Any], collector: ParamCollectorBase, run_name: str
+        self,
+        cfg: dict[str, Any],
+        collector: ParamCollectorBase,
+        run_name: str,
+        tune_strategy: callable,
     ) -> None:
         self.metadata: dict = {}
         self.run_name: str = run_name
@@ -39,6 +45,7 @@ class ModelOrchestrator:
         self.cfg: dict = cfg
         self.pipemold: PipelineMold = PipelineMold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
+        self.tune_strategy = tune_strategy("maximize", self.pipemold, accuracy_score)
 
     def create_meta_data(self):
         """
@@ -52,6 +59,22 @@ class ModelOrchestrator:
             self.pipeline.stepnames,
             self.pipemold.hyperparameters,
         )
+
+    def __str__(self):
+        match self.metadata:
+            case {}:
+                self.create_meta_data()
+
+        seperator = "\t|\t"
+
+        # Start with a header
+        table_str = "Attribute" + seperator + "Value\n" + "-" * 70 + "\n"
+
+        # Iterate over items and add them to the string
+        for key, value in self.metadata.items():
+            table_str += f"{key}{seperator}{value}\n"
+
+        return table_str
 
     def construct_full_param_space(self):
         """
@@ -81,6 +104,9 @@ class ModelOrchestrator:
         """
         with open("pipeline.pkl", "wb") as f:
             pickle.dump(self.pipeline, f)
+
+    def tune(self, X, y, n_trials=1000):
+        self.tune_strategy.tune(X, y, n_trials)
 
 
 class ModelMetaData(dict):

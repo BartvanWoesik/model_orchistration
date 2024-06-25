@@ -6,14 +6,6 @@ from omegaconf.dictconfig import DictConfig
 
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
 
-DEFAULT_KEY = "default_value"
-HYPERPARAMETERS_KEY = "hyperparameters"
-
-# Todo: This is now actuallty the param collector and thus should be renamed so
-# This means we still have to create a pipelinemold, also the paramcollector should inherrit from a paramcollector interface, so we can easily change the config structure
-# Without the rest of the code breaking.
-# Also modelstepmold is neaceasry, but will only be used in test situations.
-
 
 class PipelineMold:
     """
@@ -28,7 +20,7 @@ class PipelineMold:
         get_pipeline(self): Returns the instantiated pipeline.
         find_hyperparameters(self, config, path=""): Recursively finds all hyperparameters in the configuration.
         find_default_hyperparameters(self, config, path=""): Finds the default hyperparameters in the configuration.
-        set_hyperparameters(self, config, new_values, path=""): Sets the hyperparameters in the configuration with new values.
+        create_base_config(self, config, new_values, path=""): Sets the hyperparameters in the configuration with new values.
     """
 
     def __init__(self, config, collector: ParamCollectorBase):
@@ -41,17 +33,18 @@ class PipelineMold:
         """
         self._config = deepcopy(config)
         self.hyperparameters = collector.get_default_hyperparameters(self._config)
+        self.search_space = collector.get_hyperparameter_space(self._config)
         # Because the recursrive behavior we need to pass the arguments here
-        self.model_config = self.set_hyperparameters(self._config, self.hyperparameters)
+        self.model_config = self.create_base_config(self._config, self.hyperparameters)
 
-    def set_hyperparameters(
+    def create_base_config(
         self, config: dict[str, Any], new_values: dict[str, Any], path=""
     ):
         """
         Sets the hyperparameters in the configuration with new values.
 
         Args:
-            config (dict or list): The configuration to update.
+            config (dict or DictConfig): The configuration to update.
             new_values (dict): The new values for the hyperparameters.
             path (str, optional): The current path in the configuration. Defaults to "".
 
@@ -60,15 +53,11 @@ class PipelineMold:
         """
         if isinstance(config, dict | DictConfig):
             for key, value in config.items():
-                new_path = f"{path}/{key}" if path else key
+                new_path = f"{path}__{key}" if path else key
                 if new_path in new_values:
                     config[key] = new_values[new_path]
                 else:
-                    self.set_hyperparameters(value, new_values, new_path)
-        elif isinstance(config, list):
-            for i, value in enumerate(config):
-                new_path = f"{path}[{i}]"
-                self.set_hyperparameters(value, new_values, new_path)
+                    self.create_base_config(value, new_values, new_path)
         return config
 
     def get_pipeline(self):
