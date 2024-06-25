@@ -141,6 +141,8 @@ class Evaluate:
         Raises:
             AttributeErrorNoSplit: If the cv_strategy does not have a 'split' method.
         """
+        if isinstance(cv_strategy, str):
+            raise AttributeErrorNoSplit()
         if not hasattr(cv_strategy, "split") or not callable(
             getattr(cv_strategy, "split")
         ):

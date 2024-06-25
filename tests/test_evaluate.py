@@ -100,3 +100,35 @@ class TestEvaluate:
         metrics = {"custom_metric": _custom_metric}
         with pytest.raises(TypeError):
             Evaluate._validate_metrics(metrics)
+
+    def test__validate_cv_strategy_with_valid_cv_strategy(self):
+        cv_strategy = KFold()
+        Evaluate._validate_cv_strategy(cv_strategy)
+
+    def test__validate_cv_strategy_str(self):
+        cv_strategy = "invalid_cv_strategy"
+        with pytest.raises(AttributeErrorNoSplit):
+            Evaluate._validate_cv_strategy(cv_strategy)
+
+    def test__validate_cv_strategy_callable(self):
+        def invalid_cv_strategy(x):
+            return x
+
+        with pytest.raises(AttributeErrorNoSplit):
+            Evaluate._validate_cv_strategy(invalid_cv_strategy)
+
+    def test__validate_cv_strategy_with_cv_strategy_missing_split_method(self):
+        class InvalidCVStrategy:
+            pass
+
+        cv_strategy = InvalidCVStrategy()
+        with pytest.raises(AttributeErrorNoSplit):
+            Evaluate._validate_cv_strategy(cv_strategy)
+
+    def test__validate_cv_strategy_with_cv_strategy_split_method_not_callable(self):
+        class InvalidCVStrategy:
+            split = "invallid_split"
+
+        cv_strategy = InvalidCVStrategy()
+        with pytest.raises(AttributeErrorNoSplit):
+            Evaluate._validate_cv_strategy(cv_strategy)
