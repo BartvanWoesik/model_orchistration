@@ -22,6 +22,8 @@ class ModelOrchestrator:
         cfg (dict[str, Any]): Configuration dictionary.
         collector (ParamCollectorBase): Parameter collector object.
         run_name (str): Name of the run.
+        tune_strategy (callable): Callable object representing the tuning strategy.
+        evaluator (callable): Callable object representing the evaluator.
 
     Attributes:
         metadata (dict): Metadata dictionary.
@@ -47,7 +49,9 @@ class ModelOrchestrator:
         self.pipemold: PipelineMold = PipelineMold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
         self.evaluator = evaluator
-        self.tune_strategy = tune_strategy("maximize", self.pipemold, accuracy_score)
+        self.tune_strategy = tune_strategy(
+            "maximize", self.pipemold, accuracy_score, run_name
+        )
         self._best_params = None
         self._is_tuned = False
 
@@ -84,6 +88,9 @@ class ModelOrchestrator:
             X (array-like): The input data.
             y (array-like): The target values.
 
+        Returns:
+            dict: The evaluation metrics.
+
         """
         self.pipemold.create_base_config(
             self.pipemold.model_config, self.pipemold.hyperparameters
@@ -93,6 +100,20 @@ class ModelOrchestrator:
         return self.metrics
 
     def fit_with_best_params(self, X, y):
+        """
+        Fit the model with the best parameters.
+
+        Args:
+            X (array-like): The input data.
+            y (array-like): The target values.
+
+        Returns:
+            dict: The evaluation metrics.
+
+        Raises:
+            ValueError: If the model has not been tuned yet.
+
+        """
         if not self._is_tuned:
             raise ValueError(
                 "Model has not been tuned yet. Call the tune method first."
@@ -148,11 +169,30 @@ class ModelOrchestrator:
             pickle.dump(self.pipeline, f)
 
     def tune(self, X, y, n_trials=1000):
+        """
+        Tune the model.
+
+        Args:
+            X (array-like): The input data.
+            y (array-like): The target values.
+            n_trials (int, optional): Number of tuning trials. Defaults to 1000.
+
+        """
         self._best_params = self.tune_strategy.tune(X, y, n_trials)
         self._is_tuned = True
 
     @property
     def best_params(self):
+        """
+        Get the best parameters.
+
+        Returns:
+            dict: The best parameters.
+
+        Raises:
+            ValueError: If the model has not been tuned yet.
+
+        """
         if self._is_tuned:
             return self._best_params
         else:
@@ -162,6 +202,21 @@ class ModelOrchestrator:
 
 
 class ModelMetaData(dict):
+    """
+    Represents metadata for a model.
+
+    Args:
+        run_name (str): The name of the model run.
+        step_names (str): The names of the pipeline steps.
+        hyperparameters (dict): The hyperparameters of the model.
+
+    Attributes:
+        run_name (str): The name of the model run.
+        commit_message (str): The commit message from the Git repository.
+        pipeline_steps (str): The names of the pipeline steps.
+        hyperparameters (dict): The hyperparameters of the model.
+    """
+
     def __init__(self, run_name: str, step_names: str, hyperparameters: dict):
         self["run_name"] = run_name
         self["commit_message"] = get_git_commit_message()
@@ -169,5 +224,8 @@ class ModelMetaData(dict):
         self["hyperparameters"] = hyperparameters
 
     def store(self):
+        """
+        Stores the metadata in a JSON file named "metadata.json".
+        """
         with open("metadata.json", "w") as f:
             json.dump(self, f, indent=4)

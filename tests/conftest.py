@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+import yaml
 from sklearn.linear_model import LogisticRegression
 
 from model_chassis.model_step.modelstep import EstimatorStep
@@ -18,3 +19,10 @@ def get_estimator_step():
     estimator = LogisticRegression
     step = EstimatorStep("estimator", estimator)
     return step
+
+
+@pytest.fixture
+def pipeline_mold_config():
+    with open("tests/pipelinemoldtest.yaml", "r") as file:
+        config = yaml.safe_load(file)
+    return config["model_steps"]

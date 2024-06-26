@@ -8,11 +8,13 @@ from model_chassis.model_tuning.tuning_base import TuningBase
 
 
 class OptunaTuning(TuningBase):
-    def __init__(self, direction, pipeline_mold, metric):
+    def __init__(self, direction, pipeline_mold, metric, run_name):
         self.direction = direction
         self.pipeline_mold = pipeline_mold
         self.metric = metric
-        self.study = optuna.create_study(direction="maximize")
+        self.study = optuna.create_study(
+            direction="maximize", study_name=f"{run_name}_tuning)"
+        )
 
     def objective(self, trial=None, _hyperparameters=None, X=None, y=None):
         if trial is None:

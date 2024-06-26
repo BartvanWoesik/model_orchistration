@@ -4,7 +4,7 @@ nav:
   - Code:
     - Steps: modelstep.md
     - Pipeline: modelpipeline.md
-    - Orchestrator: modelorchestrator.md
+    - Orchestrator: orchestrator.md
     - Diagram: classdiagram.md
   - Demo:
     - Model Step: notebooks/ModelStep.ipynb
@@ -47,7 +47,7 @@ theme:
 plugins:
   - search
   - mkdocs-jupyter:
-          execute: true
+          execute: false
   - mkdocstrings:
       default_handler: python
 
