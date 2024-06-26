@@ -50,8 +50,8 @@ class TestEvaluate:
             Evaluate(cv_strategy=cv_strategy, metrics=metrics)
 
     def test_evaluate_with_invalid_metric_annotations(self, cv_strategy):
-        def _custom_metric(x: dict, y: dict) -> dict:
-            return x + y
+        def _custom_metric(x: dict, y: dict) -> None:
+            pass
 
         metrics = {"custom_metric": _custom_metric}
         with pytest.raises(TypeError):
@@ -94,8 +94,8 @@ class TestEvaluate:
             Evaluate._validate_metrics(metrics)
 
     def test__validate_metrics_with_invalid_metric_annotations(self):
-        def _custom_metric(x: dict, y: dict) -> dict:
-            return x + y
+        def _custom_metric(x: dict, y: dict) -> None:
+            pass
 
         metrics = {"custom_metric": _custom_metric}
         with pytest.raises(TypeError):

@@ -18,7 +18,7 @@ class ParamCollector(ParamCollectorBase):
     DEFAULT_KEY = "default_value"
     HYPERPARAMETERS_KEY = "hyperparameters"
 
-    def get_hyperparameter_space(self, config: dict[str, Any], path=""):
+    def get_hyperparameter_space(self, config: dict[str, Any] | DictConfig, path=""):
         """
         Recursively finds all hyperparameters in the configuration.
 
@@ -31,6 +31,8 @@ class ParamCollector(ParamCollectorBase):
         """
         hyperparameters = {}
         for key, value in config.items():
+            if isinstance(key, bytes):
+                raise ValueError(f"Key {key!r} cannot be bytes, use string format")
             new_path = f"{path}__{key}" if path else key
             if key == self.HYPERPARAMETERS_KEY:
                 hyperparameters[new_path] = value.copy()
