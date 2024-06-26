@@ -38,6 +38,7 @@ class ModelOrchestrator:
         collector: ParamCollectorBase,
         run_name: str,
         tune_strategy: callable,
+        evaluator: callable,
     ) -> None:
         self.metadata: dict = {}
         self.run_name: str = run_name
@@ -45,7 +46,10 @@ class ModelOrchestrator:
         self.cfg: dict = cfg
         self.pipemold: PipelineMold = PipelineMold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
+        self.evaluator = evaluator
         self.tune_strategy = tune_strategy("maximize", self.pipemold, accuracy_score)
+        self._best_params = None
+        self._is_tuned = False
 
     def create_meta_data(self):
         """
@@ -59,6 +63,44 @@ class ModelOrchestrator:
             self.pipeline.stepnames,
             self.pipemold.hyperparameters,
         )
+
+    def _fit(self, X, y):
+        """
+        Fit the model.
+
+        Args:
+            X (array-like): The input data.
+            y (array-like): The target values.
+
+        """
+        self.pipeline.fit(X, y)
+        self.metrics = self.evaluator.evaluate(X, y, self.pipeline)
+
+    def fit_with_default_params(self, X, y):
+        """
+        Fit the model with default parameters.
+
+        Args:
+            X (array-like): The input data.
+            y (array-like): The target values.
+
+        """
+        self.pipemold.create_base_config(
+            self.pipemold.model_config, self.pipemold.hyperparameters
+        )
+        self.pipeline = self.pipemold.get_pipeline()
+        self._fit(X, y)
+        return self.metrics
+
+    def fit_with_best_params(self, X, y):
+        if not self._is_tuned:
+            raise ValueError(
+                "Model has not been tuned yet. Call the tune method first."
+            )
+        self.pipemold.create_base_config(self.pipemold.model_config, self.best_params)
+        self.pipeline = self.pipemold.get_pipeline()
+        self._fit(X, y)
+        return self.metrics
 
     def __str__(self):
         match self.metadata:
@@ -106,7 +148,17 @@ class ModelOrchestrator:
             pickle.dump(self.pipeline, f)
 
     def tune(self, X, y, n_trials=1000):
-        self.tune_strategy.tune(X, y, n_trials)
+        self._best_params = self.tune_strategy.tune(X, y, n_trials)
+        self._is_tuned = True
+
+    @property
+    def best_params(self):
+        if self._is_tuned:
+            return self._best_params
+        else:
+            raise ValueError(
+                "Model has not been tuned yet. Call the tune method first."
+            )
 
 
 class ModelMetaData(dict):

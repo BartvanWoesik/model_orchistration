@@ -1,3 +1,4 @@
+import pickle as pkl
 from abc import ABC, abstractmethod
 from typing import Any, Self
 
@@ -144,6 +145,16 @@ class PipeMixin:
 
         append_nested(self.steps, parent_key)
         return table_str
+
+    def store_model_as_pickle(self, filename: str):
+        """
+        Store the model pipeline as a pickle file.
+
+        Args:
+            filename (str): The filename to save the model pipeline to.
+        """
+        with open(filename, "wb") as f:
+            pkl.dump(self, f)
 
 
 class TransformerPipeline(ModelPipelineBase, PipeMixin):
