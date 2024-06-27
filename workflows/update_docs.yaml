@@ -32,6 +32,11 @@ steps:
     poetry run mkdocs gh-deploy --force
   displayName: 'Deploy documentation'
    
+# Clean up Poetry environment variables (if any)
+- script: |
+    unset $(poetry env info --path)
+  displayName: 'Clean up Poetry environment variables'
+
 - task: AzureStaticWebApp@0
   inputs:
     azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_HILL_06143D603) 
