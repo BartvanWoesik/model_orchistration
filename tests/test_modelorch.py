@@ -5,6 +5,7 @@ from sklearn.model_selection import KFold
 
 from model_chassis.model_evaluate.evaluate import Evaluate
 from model_chassis.model_pipeline.paramcollect import ParamCollector
+from model_chassis.model_pipeline.pipelinemold import PipelineMold
 from model_chassis.model_tuning.optuna_objective import OptunaTuning
 from model_chassis.modelorch import ModelMetaData, ModelOrchestrator
 
@@ -16,7 +17,12 @@ def model_orchestrator(pipeline_mold_config):
     tune_strategy = OptunaTuning
     evaluator = Evaluate(KFold(), {"accuracy": accuracy_score})
     return ModelOrchestrator(
-        pipeline_mold_config, collector, run_name, tune_strategy, evaluator
+        pipeline_mold_config,
+        collector,
+        run_name,
+        tune_strategy,
+        PipelineMold,
+        evaluator,
     )
 
 
