@@ -56,6 +56,16 @@ class ModelPipelineBase(ABC):
         """
         pass
 
+    @abstractmethod
+    def store_model_as_pickle(self, filename: str) -> None:
+        """
+        Store the model pipeline as a pickle file.
+
+        Args:
+            filename (str): The filename to save the model pipeline to.
+        """
+        pass
+
 
 class PipeMixin:
     def check_last_step(self):
@@ -146,18 +156,19 @@ class PipeMixin:
         append_nested(self.steps, parent_key)
         return table_str
 
-    def store_model_as_pickle(self, filename: str):
+    def store_model_as_pickle(self, filename: str) -> None:
         """
         Store the model pipeline as a pickle file.
 
         Args:
             filename (str): The filename to save the model pipeline to.
         """
-        with open(filename, "wb") as f:
+        file_type = ".pkl"
+        with open(f"{filename}{file_type}", "wb") as f:
             pkl.dump(self, f)
 
 
-class TransformerPipeline(ModelPipelineBase, PipeMixin):
+class TransformerPipeline(PipeMixin, ModelPipelineBase):
     """
     A pipeline for transforming data using a series of steps.
 
@@ -221,6 +232,9 @@ class TransformerPipeline(ModelPipelineBase, PipeMixin):
                 X = step.transform(X)
 
         return X
+
+    def store_model_as_pickle(self, filename: str):
+        PipeMixin.store_model_as_pickle(self, filename)
 
 
 class EstimatorPipeline(ModelPipelineBase, PipeMixin):
@@ -316,3 +330,6 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         """
         self.fit(X, y)
         return self.transform(X)
+
+    def store_model_as_pickle(self, filename: str):
+        PipeMixin.store_model_as_pickle(self, filename)

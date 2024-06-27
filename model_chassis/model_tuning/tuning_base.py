@@ -13,6 +13,10 @@ class TuningBase(ABC):
     direction: str
     metric: Callable
 
+    @abstractmethod
+    def __init__(self, direction, pipeline_mold, metric, run_name) -> None:
+        pass
+
     # The major tuning libraries need an objective function to optimize
     @abstractmethod
     def objective(self, hyperparameters, X, y):

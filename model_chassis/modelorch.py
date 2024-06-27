@@ -4,16 +4,32 @@
 import json
 import pickle
 from copy import deepcopy
-from typing import Any
+from typing import Any, Protocol, Type
 
 from numpy import ndarray
+from omegaconf.dictconfig import DictConfig
 
 from model_chassis.model_evaluate.evaluate import Evaluate
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
 from model_chassis.model_pipeline.pipeline import ModelPipelineBase
-from model_chassis.model_pipeline.pipelinemold import PipelineMold
 from model_chassis.model_tuning.tuning_base import TuningBase
 from model_chassis.utils import get_git_commit_message
+
+
+class PipeilneMoldProtocol(Protocol):
+    model_config: dict[str, Any] | DictConfig
+    hyperparameters: dict[str, Any]
+
+    def __init__(self, config, collector: ParamCollectorBase):
+        ...
+
+    def create_base_config(
+        self, config: dict[str, Any] | DictConfig, new_values: dict[str, Any], path=""
+    ) -> dict[str, Any]:
+        ...
+
+    def get_pipeline(self) -> ModelPipelineBase:
+        ...
 
 
 class ModelOrchestrator:
@@ -41,23 +57,36 @@ class ModelOrchestrator:
         cfg: dict[str, Any],
         collector: ParamCollectorBase,
         run_name: str,
-        tune_strategy: TuningBase,
+        tune_strategy: Type[TuningBase],
+        pipemold: Type[PipeilneMoldProtocol],
         evaluator: Evaluate,
+        tune_direction: str = "maximize",
+        tune_metric: str = "accuracy",
     ) -> None:
-        self.metadata: dict = {}
-        self.run_name: str = run_name
-        self.collector: ParamCollectorBase = collector
+        assert (
+            tune_metric in evaluator.metrics.keys()
+        ), "Evaluator should contain metric to perform tuning on "
         self.cfg: dict = cfg
-        # Here we have a design problem:
-        # The Pipelinemodl is dependend on the collector
-        # The tune strategy is dependend on the pipelinemold
-
-        self.pipemold: PipelineMold = PipelineMold(deepcopy(cfg), self.collector)
+        self.metadata: dict = {}
+        self.collector: ParamCollectorBase = collector
+        self.pipemold: PipeilneMoldProtocol = pipemold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
         self.evaluator = evaluator
-        self.tune_strategy = tune_strategy
-        self._best_params = None
+        self.tune_strategy = tune_strategy(
+            tune_direction, self.pipemold, self.evaluator.metrics[tune_metric], run_name
+        )
+        self.run_name: str = run_name
         self._is_tuned = False
+        self._best_params = None
+
+    def store_model(self, filemame: str):
+        """
+        Store the model.
+
+        This method saves the pipeline object.
+
+        """
+        self.pipeline.store_model_as_pickle(filemame)
 
     def create_meta_data(self):
         """
