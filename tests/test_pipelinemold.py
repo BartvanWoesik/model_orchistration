@@ -35,13 +35,13 @@ class TestPipelineMold:
             deepcopy(pipeline_mold_config)
         )
         assert hyperparameters == {
-            "steps/scaler_pipeline/steps/scaler/hyperparameters": {
+            "steps__scaler_pipeline__steps__scaler__hyperparameters": {
                 "with_mean": {"trial_type": "bool", "default_value": True}
             },
-            "steps/scaler2/hyperparameters": {
+            "steps__scaler2__hyperparameters": {
                 "with_mean": {"trial_type": "bool", "default_value": True}
             },
-            "steps/RFClass/hyperparameters": {
+            "steps__RFClass__hyperparameters": {
                 "n_estimators": {
                     "trial_type": "int_",
                     "search_space": [10, 100],
@@ -61,7 +61,9 @@ class TestPipelineMold:
         )
 
         assert default_hyperparameters == {
-            "steps/scaler_pipeline/steps/scaler/hyperparameters": {"with_mean": True},
-            "steps/scaler2/hyperparameters": {"with_mean": True},
-            "steps/RFClass/hyperparameters": {"n_estimators": 10, "max_depth": 10},
+            "steps__scaler_pipeline__steps__scaler__hyperparameters": {
+                "with_mean": True
+            },
+            "steps__scaler2__hyperparameters": {"with_mean": True},
+            "steps__RFClass__hyperparameters": {"n_estimators": 10, "max_depth": 10},
         }

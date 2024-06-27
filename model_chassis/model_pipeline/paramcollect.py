@@ -18,7 +18,7 @@ class ParamCollector(ParamCollectorBase):
     DEFAULT_KEY = "default_value"
     HYPERPARAMETERS_KEY = "hyperparameters"
 
-    def get_hyperparameter_space(self, config: dict[str, Any], path=""):
+    def get_hyperparameter_space(self, config: dict[str, Any] | DictConfig, path=""):
         """
         Recursively finds all hyperparameters in the configuration.
 
@@ -31,10 +31,12 @@ class ParamCollector(ParamCollectorBase):
         """
         hyperparameters = {}
         for key, value in config.items():
-            new_path = f"{path}/{key}" if path else key
+            if isinstance(key, bytes):
+                raise ValueError(f"Key {key!r} cannot be bytes, use string format")
+            new_path = f"{path}__{key}" if path else key
             if key == self.HYPERPARAMETERS_KEY:
                 hyperparameters[new_path] = value.copy()
-            elif isinstance(value, dict):
+            elif isinstance(value, dict | DictConfig):
                 hyperparameters.update(self.get_hyperparameter_space(value, new_path))
         return hyperparameters
 
@@ -55,7 +57,7 @@ class ParamCollector(ParamCollectorBase):
             # Otherwise we need to store which is we have decoded en encode them once we need to go back to the dict.
             if isinstance(key, bytes):
                 raise ValueError(f"Key {key!r} cannot be bytes, use string format")
-            new_path = f"{path}/{key}" if path else key
+            new_path = f"{path}__{key}" if path else key
             if key == self.HYPERPARAMETERS_KEY:
                 # Extract only the default values
                 default_values = {

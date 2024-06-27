@@ -6,7 +6,7 @@ from hydra.utils import instantiate
 from sklearn.datasets import make_classification
 from sklearn.metrics import accuracy_score
 
-with open("notebooks/pipelinetest.yaml", "r") as file:
+with open("docs/notebooks/confs/pipelinetest.yaml", "r") as file:
     data = yaml.safe_load(file)
 
 data = data["model_steps"]
@@ -16,7 +16,7 @@ data = data["model_steps"]
 def find_hyperparameters(data, path=""):
     hyperparameters = {}
     for key, value in data.items():
-        new_path = f"{path}/{key}" if path else key
+        new_path = f"{path}__{key}" if path else key
         if key == "hyperparameters":
             hyperparameters[new_path] = value.copy()
         elif isinstance(value, dict):
@@ -28,14 +28,14 @@ def find_hyperparameters(data, path=""):
 hyperparameters = find_hyperparameters(data)
 # Generate dummy data
 X, y = make_classification(
-    n_samples=1000, n_features=10, n_informative=5, n_classes=2, random_state=42
+    n_samples=100000, n_features=10, n_informative=8, n_classes=2, random_state=42
 )
 
 
 def set_hyperparameters(data, new_values, path=""):
     if isinstance(data, dict):
         for key, value in data.items():
-            new_path = f"{path}/{key}" if path else key
+            new_path = f"{path}__{key}" if path else key
 
             if new_path in new_values:
                 data[key] = new_values[new_path]
@@ -55,7 +55,7 @@ def objective(trial, hyperparameters=hyperparameters):
         trial_params = {}
         for path, params in hyperparameters.items():
             for param, values in params.items():
-                trial_name = f"{path}/{param}"
+                trial_name = f"{path}__{param}"
                 if values["trial_type"] == "bool":
                     trial_params[trial_name] = trial.suggest_categorical(
                         trial_name, [True, False]
@@ -64,6 +64,13 @@ def objective(trial, hyperparameters=hyperparameters):
                     trial_params[trial_name] = trial.suggest_int(
                         trial_name, *values["search_space"]
                     )
+                elif values["trial_type"] == "str":
+                    trial_params[trial_name] = trial.suggest_categorical(
+                        trial_name, values["search_space"]
+                    )
+                else:
+                    trial_params[trial_name] = values["default_value"]
+
         return trial_params
 
     trial_params = set_trial_params(trial, hyperparameters)

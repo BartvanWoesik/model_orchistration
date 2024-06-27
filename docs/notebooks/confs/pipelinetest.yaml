@@ -21,18 +21,27 @@ RFClassifier: &RF
     _target_: model_chassis.model_step.modelstep.EstimatorStep
     name: RF
     hyperparameters:
+      random_state:
+        trial_type: int_
+        default_value: 42
       n_estimators:
         trial_type: int_
         search_space:
-        - 10
-        - 100
+        - 5
+        - 500
         default_value: 10
       max_depth:
         trial_type: int_
         search_space:
         - 10
-        - 100
+        - 500
         default_value: 10
+      min_samples_split:
+        trial_type: int_
+        search_space:
+        - 2
+        - 10
+        default_value: 2
     modelcomponent: 
       _target_: sklearn.ensemble.RandomForestClassifier
       _partial_: true
@@ -49,12 +58,24 @@ SCALERSTEP: &SS
         trial_type: bool
         default_value: true
 
+MeanImputeStep: &MI
+  mean_impute:
+    _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: MeanImputer
+    modelcomponent:
+      _target_: sklearn.impute.SimpleImputer
+      _partial_: true
+    hyperparameters:
+      strategy:
+        trial_type: str
+        search_space: ['mean', 'median', 'most_frequent']
+        default_value: mean
 
 model_steps: 
   _target_: model_chassis.model_pipeline.pipeline.EstimatorPipeline
   steps:
+    <<: *MI
     <<: *sclpipe
     <<: *SS
     <<: *RF
-      
           

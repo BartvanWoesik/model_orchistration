@@ -30,6 +30,10 @@ isort = "^5.13.2"
 [tool.poetry.group.docs.dependencies]
 mkdocs-jupyter = "^0.24.7"
 
+
+[tool.poetry.group.implementation.dependencies]
+optuna = "^3.6.1"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"

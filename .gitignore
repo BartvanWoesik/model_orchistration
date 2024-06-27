@@ -3,4 +3,6 @@
 .coverage
 coverage.xml
 .coverage
+metadata.json
 **/**.coverage
+**.pkl
