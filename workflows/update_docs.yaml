@@ -31,8 +31,10 @@ steps:
 
 - script: |
     poetry run mkdocs gh-deploy --force
+    git checkout gh-pages
   displayName: 'Deploy documentation'
    
+
 - task: AzureStaticWebApp@0
   inputs:
     azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_HILL_06143D603) 
