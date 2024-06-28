@@ -28,7 +28,6 @@ isort = "^5.13.2"
 
 
 [tool.poetry.group.docs.dependencies]
-python = "^3.9"
 mkdocs-jupyter = "^0.24.7"
 
 
