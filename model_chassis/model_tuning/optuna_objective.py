@@ -116,7 +116,9 @@ class OptunaTuning(TuningBase):
 
         return trial_param
 
-    def set_trial_params(self, hyperparameters, trial=None):
+    def set_trial_params(
+        self, hyperparameters: dict[str, Any], trial: Trial = None
+    ) -> dict[str, bool | int | str]:
         """
         Sets the trial parameters for optimization.
 
