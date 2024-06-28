@@ -15,7 +15,7 @@
         show_root_heading: true
         heading_level: 2
         parameter_headings: true
-
+        
 ::: model_chassis.model_pipeline.pipeline.TransformerPipeline
     options:
         parameter_headings: false
