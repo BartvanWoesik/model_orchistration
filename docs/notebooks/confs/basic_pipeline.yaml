@@ -1,0 +1,22 @@
+
+_target_: model_chassis.model_pipeline.pipeline.EstimatorPipeline
+steps:
+  scaler2: 
+    _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: StandardScaler
+    modelcomponent: 
+      _target_: sklearn.preprocessing.StandardScaler
+      _partial_: true
+    hyperparameters:
+      with_mean: true
+  RFClass:
+    _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      random_state: 42
+      n_estimators: 10
+      max_depth: 10
+      min_samples_split: 2
+    modelcomponent: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true

@@ -24,9 +24,9 @@ class TuningBase(ABC):
 
     # Every tuning library has its own way of handling hyperparameters
     @abstractmethod
-    def set_trial_params(self, hyperparameters):
+    def set_trial_params(self, hyperparameters, trial):
         pass
 
     @abstractmethod
-    def tune(self, X: ndarray, y: list, n_trials: int):
+    def find_best_hyperparameters(self, X: ndarray, y: list, n_trials: int):
         pass

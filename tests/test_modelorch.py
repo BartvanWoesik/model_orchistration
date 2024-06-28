@@ -27,9 +27,12 @@ def model_orchestrator(pipeline_mold_config):
 
 
 class TestModelOrchestrator:
-    def test_create_meta_data(self, model_orchestrator):
+    def test_create_meta_data_object(self, model_orchestrator):
         model_orchestrator.create_meta_data()
         assert isinstance(model_orchestrator.metadata, ModelMetaData)
+
+    def test_create_meta_data_content(self, model_orchestrator):
+        model_orchestrator.create_meta_data()
         assert "run_name" in model_orchestrator.metadata
         assert "pipeline_steps" in model_orchestrator.metadata
         assert "hyperparameters" in model_orchestrator.metadata

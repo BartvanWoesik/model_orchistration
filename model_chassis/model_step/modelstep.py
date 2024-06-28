@@ -71,23 +71,6 @@ class ModelStep:
             raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
         return object.__new__(cls)
 
-    # def predict(self, X: ndarray) -> ndarray:
-    #     """
-    #     Makes predictions using the fitted estimator.
-
-    #     Parameters:
-    #         X: The input features.
-
-    #     Returns:
-    #         predictions: The predicted values.
-    #     """
-    #     if not self._check_is_fitted():
-    #         raise NotFittedError(self.name)
-    #     if hasattr(self.modelcomponent, "predict"):
-    #         return self.modelcomponent.predict(X)
-    #     else:
-    #         raise AttributeError("Estimator does not have 'predict' method.")
-
 
 class EstimatorStep(ModelStep):
     """

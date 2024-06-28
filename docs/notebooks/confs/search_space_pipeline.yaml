@@ -1,0 +1,40 @@
+_target_: model_chassis.model_pipeline.pipeline.EstimatorPipeline
+steps:
+  scaler2: 
+    _target_: model_chassis.model_step.modelstep.TransformerStep
+    name: StandardScaler
+    modelcomponent: 
+      _target_: sklearn.preprocessing.StandardScaler
+      _partial_: true
+    hyperparameters:
+      with_mean:
+        trial_type: bool
+        default_value: true
+  RFClass:
+    _target_: model_chassis.model_step.modelstep.EstimatorStep
+    name: RF
+    hyperparameters:
+      random_state:
+        trial_type: int_
+        default_value: 42
+      n_estimators:
+        trial_type: int_
+        search_space:
+        - 5
+        - 500
+        default_value: 10
+      max_depth:
+        trial_type: int_
+        search_space:
+        - 10
+        - 500
+        default_value: 10
+      min_samples_split:
+        trial_type: int_
+        search_space:
+        - 2
+        - 10
+        default_value: 2
+    modelcomponent: 
+      _target_: sklearn.ensemble.RandomForestClassifier
+      _partial_: true
