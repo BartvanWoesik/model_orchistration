@@ -34,28 +34,30 @@ class OptunaTuning(TuningBase):
         score = self.metric(y, pred)
         return score
 
+    def _construct_trial_name(self, path, param):
+        return f"{path}__{param}"
+
+    def _suggest_trial_params(self, values, trial, trial_name):
+        if values["trial_type"] == "bool":
+            trial_param = trial.suggest_categorical(trial_name, [True, False])
+        elif values["trial_type"] == "int_":
+            trial_param = trial.suggest_int(trial_name, *values["search_space"])
+
+        elif values["trial_type"] == "str":
+            trial_param = trial.suggest_categorical(trial_name, values["search_space"])
+        else:
+            trial_param = values["default_value"]
+
+        return trial_param
+
     def set_trial_params(self, hyperparameters, trial=None):
         trial_params = {}
         for path, params in hyperparameters.items():
             for param, values in params.items():
-                trial_name = f"{path}__{param}"
-                if values["trial_type"] == "bool":
-                    trial_params[trial_name] = trial.suggest_categorical(
-                        trial_name, [True, False]
-                    )
-                elif values["trial_type"] == "int_":
-                    if "search_space" in list(values.keys()):
-                        trial_params[trial_name] = trial.suggest_int(
-                            trial_name, *values["search_space"]
-                        )
-                    else:
-                        trial_params[trial_name] = values["default_value"]
-                elif values["trial_type"] == "str":
-                    trial_params[trial_name] = trial.suggest_categorical(
-                        trial_name, values["search_space"]
-                    )
-                else:
-                    trial_params[trial_name] = values["default_value"]
+                trial_name = self._construct_trial_name(path, param)
+                trial_params[trial_name] = self._suggest_trial_params(
+                    values, trial, trial_name
+                )
 
         return trial_params
 
