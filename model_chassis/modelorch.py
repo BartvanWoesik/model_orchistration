@@ -67,7 +67,6 @@ class ModelOrchestrator:
             tune_metric in evaluator.metrics.keys()
         ), "Evaluator should contain metric to perform tuning on "
         self.cfg: dict = cfg
-        self.metadata: dict = {}
         self.collector: ParamCollectorBase = collector
         self.pipemold: PipeilneMoldProtocol = pipemold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
@@ -79,7 +78,7 @@ class ModelOrchestrator:
         self._is_tuned = False
         self._best_params = None
 
-    def store_model(self, filemame: str):
+    def store_model(self, filemame: str) -> None:
         """
         Store the model.
 
@@ -172,7 +171,7 @@ class ModelOrchestrator:
 
         return table_str
 
-    def construct_full_param_space(self):
+    def construct_full_param_space(self) -> dict[str, dict | list]:
         """
         Construct the full parameter space.
 
@@ -182,7 +181,7 @@ class ModelOrchestrator:
         """
         return self.collector.get_hyperparameter_space(self.cfg)
 
-    def store_model_meta_data(self):
+    def store_model_meta_data(self) -> None:
         """
         Store the model metadata.
 
@@ -191,7 +190,7 @@ class ModelOrchestrator:
         """
         self.metadata.store()
 
-    def store_model_pipeline(self):
+    def store_model_pipeline(self) -> None:
         """
         Store the model pipeline.
 
@@ -201,7 +200,7 @@ class ModelOrchestrator:
         with open("pipeline.pkl", "wb") as f:
             pickle.dump(self.pipeline, f)
 
-    def tune(self, X: ndarray, y: list, n_trials: int = 1000):
+    def tune(self, X: ndarray, y: list, n_trials: int = 1000) -> None:
         """
         Tune the model.
 
@@ -211,7 +210,7 @@ class ModelOrchestrator:
             n_trials (int, optional): Number of tuning trials. Defaults to 1000.
 
         """
-        self._best_params = self.tune_strategy.tune(X, y, n_trials)
+        self._best_params = self.tune_strategy.find_best_hyperparameters(X, y, n_trials)
         self._is_tuned = True
 
     @property

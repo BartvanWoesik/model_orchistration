@@ -105,6 +105,7 @@ class OptunaTuning(TuningBase):
             Any: The suggested value for the trial parameter.
 
         """
+        trial_param: str | bool | int
         if values["trial_type"] == "bool":
             trial_param = trial.suggest_categorical(trial_name, [True, False])
         elif values["trial_type"] == "int_":
@@ -117,7 +118,7 @@ class OptunaTuning(TuningBase):
         return trial_param
 
     def set_trial_params(
-        self, hyperparameters: dict[str, Any], trial: Trial = None
+        self, hyperparameters: dict[str, Any], trial: Trial
     ) -> dict[str, bool | int | str]:
         """
         Sets the trial parameters for optimization.
@@ -140,7 +141,7 @@ class OptunaTuning(TuningBase):
 
         return trial_params
 
-    def tune(self, X: ndarray, y: list, n_trials: int):
+    def find_best_hyperparameters(self, X: ndarray, y: list, n_trials: int):
         """
         Performs hyperparameter tuning.
 
