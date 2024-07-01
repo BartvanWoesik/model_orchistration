@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 from typing import Any, Self
 
 from numpy import ndarray
@@ -13,7 +14,30 @@ class NotFittedError(Exception):
         super().__init__(self.message)
 
 
-class ModelStep:
+class BaseModelStep(ABC):
+    @abstractmethod
+    def fit(self, X: ndarray, y: list) -> Self:
+        pass
+
+
+class ModelStepMixin:
+    modelcomponent: Any
+    _is_fitted: bool
+
+    def __str__(self) -> str:
+        return self.modelcomponent.__class__.__name__
+
+    def _check_is_fitted(self) -> bool:
+        """
+        Checks if the estimator is fitted.
+
+        Returns:
+            is_fitted (bool): Indicates whether the estimator is fitted.
+        """
+        return self._is_fitted
+
+
+class ModelStep(BaseModelStep, ModelStepMixin):
     """
     Abstract base class for model steps.
 
@@ -54,22 +78,10 @@ class ModelStep:
         self._is_fitted = True
         return self
 
-    def __str__(self) -> str:
-        return self.modelcomponent.__class__.__name__
-
-    def _check_is_fitted(self) -> bool:
-        """
-        Checks if the estimator is fitted.
-
-        Returns:
-            is_fitted (bool): Indicates whether the estimator is fitted.
-        """
-        return self._is_fitted
-
-    def __new__(cls, *args, **kwargs):
-        if cls is ModelStep:
-            raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
-        return object.__new__(cls)
+    # def __new__(cls, *args, **kwargs):
+    #     if cls is ModelStep:
+    #         raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
+    #     return object.__new__(cls)
 
 
 class EstimatorStep(ModelStep):

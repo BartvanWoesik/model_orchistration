@@ -49,14 +49,6 @@ class TestEvaluate:
         with pytest.raises(ValueError):
             Evaluate(cv_strategy=cv_strategy, metrics=metrics)
 
-    def test_evaluate_with_invalid_metric_annotations(self, cv_strategy):
-        def _custom_metric(x: dict, y: dict) -> None:
-            pass
-
-        metrics = {"custom_metric": _custom_metric}
-        with pytest.raises(TypeError):
-            Evaluate(cv_strategy=cv_strategy, metrics=metrics)
-
     def test__validate_metrics_with_valid_metrics(self):
         metrics = {
             "accuracy": accuracy_score,
@@ -91,14 +83,6 @@ class TestEvaluate:
     def test__validate_metrics_with_invalid_metric_arguments(self):
         metrics = {"custom_metric": lambda x: x}
         with pytest.raises(ValueError):
-            Evaluate._validate_metrics(metrics)
-
-    def test__validate_metrics_with_invalid_metric_annotations(self):
-        def _custom_metric(x: dict, y: dict) -> None:
-            pass
-
-        metrics = {"custom_metric": _custom_metric}
-        with pytest.raises(TypeError):
             Evaluate._validate_metrics(metrics)
 
     def test__validate_cv_strategy_with_valid_cv_strategy(self):

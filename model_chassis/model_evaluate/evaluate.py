@@ -1,7 +1,5 @@
 import inspect
 
-import numpy as np
-
 
 class AttributeErrorNoSplit(Exception):
     def __init__(self, message="cv_strategy must have a 'split' method"):
@@ -147,8 +145,8 @@ class Evaluate:
         ):
             raise AttributeErrorNoSplit()
 
-    @staticmethod
-    def _validate_metrics(metrics):
+    @classmethod
+    def _validate_metrics(cls, metrics):
         """
         Validates the evaluation metrics.
 
@@ -160,6 +158,11 @@ class Evaluate:
             ValueError: If a metric does not accept at least two arguments.
             TypeError: If a metric parameter is not of type 'np.ndarray' or unannotated.
         """
+        cls._validate_metrics_dict(metrics)
+        cls._validate_metrics_arguments(metrics)
+
+    @staticmethod
+    def _validate_metrics_dict(metrics):
         if not isinstance(metrics, dict) or not all(
             isinstance(k, str) and callable(v) for k, v in metrics.items()
         ):
@@ -167,6 +170,8 @@ class Evaluate:
                 "metrics must be a dictionary with string keys and callable values"
             )
 
+    @staticmethod
+    def _validate_metrics_arguments(metrics):
         for metric_name, metric_func in metrics.items():
             sig = inspect.signature(metric_func)
             params = list(sig.parameters.values())
@@ -174,10 +179,3 @@ class Evaluate:
                 raise ValueError(
                     f"Metric '{metric_name}' must accept at least two arguments (y, y^)"
                 )
-
-            # Optionally check for np.ndarray type annotations
-            for param in params:
-                if param.annotation not in [inspect.Parameter.empty, np.ndarray]:
-                    raise TypeError(
-                        f"Metric '{metric_name}' parameters should be of type 'np.ndarray' or unannotated"
-                    )
