@@ -92,8 +92,7 @@ class Evaluate:
             predictions = model.predict(X[test_idx])
             fold_results = {}
             for metric_name, metric_func in self.metrics.items():
-                metric_value = metric_func(y[test_idx], predictions)
-                fold_results[metric_name] = float(metric_value)
+                fold_results[metric_name] = float(metric_func(y[test_idx], predictions))
             results.append(fold_results)
         return results
 
