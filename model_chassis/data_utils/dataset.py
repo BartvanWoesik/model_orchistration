@@ -203,6 +203,24 @@ class Dataset(dict):
         self._split_data()
         super().__init__(self.splits)
 
+    def __str__(self):
+        table = []
+        for key, indexes in self.splits.items():
+            size = sum(indexes)
+            table.append([key, size])
+        headers = ["Split", "Size"]
+        table_str = ""
+        table_str += f"{headers[0]:<10} {headers[1]:<10}\n"
+        table_str += "-" * 20 + "\n"
+        for row in table:
+            table_str += f"{row[0]:<10} {row[1]:<10}\n"
+
+        available_columns = self.columns
+        table_str += "\nAvailable Columns:\n"
+        for column in available_columns:
+            table_str += f"{column}\n"
+        return table_str
+
     @property
     def X(self) -> DataBase:
         """
@@ -272,7 +290,7 @@ class Dataset(dict):
         self.splits["ALL"] = [True] * self.data.get_size()[0]
         if self.splits_columns is not None:
             for column in self.splits_columns:
-                self.splits[column] = [self.data.get_columns_by_name(column) == 1]
+                self.splits[column] = list(self.data.get_columns_by_name(column) == 1)
 
         self._is_data_splitted = True
         self._run_checks()

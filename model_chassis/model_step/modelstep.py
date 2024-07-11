@@ -78,11 +78,6 @@ class ModelStep(BaseModelStep, ModelStepMixin):
         self._is_fitted = True
         return self
 
-    # def __new__(cls, *args, **kwargs):
-    #     if cls is ModelStep:
-    #         raise TypeError(f"only children of '{cls.__name__}' may be instantiated")
-    #     return object.__new__(cls)
-
 
 class EstimatorStep(ModelStep):
     """

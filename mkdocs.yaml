@@ -10,6 +10,7 @@ nav:
     - Model Step: notebooks/ModelStep.ipynb
     - Model Pipeline: notebooks/ModelPipeline.ipynb
     - Model Orchestator: notebooks/ModelOrchestrator.ipynb
+    - Data Set: notebooks/dataset_demo.ipynb
 
 
 
