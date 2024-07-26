@@ -2,6 +2,7 @@ import pickle as pkl
 from abc import ABC, abstractmethod
 from typing import Any, Self
 
+import pandas as pd
 from numpy import ndarray
 
 from model_chassis.model_step.modelstep import EstimatorStep, ModelStep, TransformerStep
@@ -200,6 +201,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
         """
         for _, step in self.steps.items():
             step.fit(X, y)
+            X = step.transform(X)
         return self
 
     def fit_transform(self, X: ndarray, y: list) -> ndarray:
@@ -276,6 +278,8 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         """
         for _, step in self.steps.items():
             step.fit(X, y)
+            if not isinstance(step, EstimatorStep):
+                X = step.transform(X)
         return self
 
     def predict(self, X: ndarray) -> ndarray:
@@ -292,9 +296,12 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         # Everything is an transformer except the last step
         for _, step in list(self.steps.items())[:-1]:
             assert isinstance(
-                step, TransformerStep | ModelPipelineBase
+                step, TransformerStep | ModelPipelineBase | EstimatorStep
             ), "The step must be a ModelStep or ModelPipeline."
-            X = step.transform(X)
+            if hasattr(step, "transform"):
+                X = step.transform(X)
+            else:
+                X = pd.DataFrame(step.predict(X))
 
         X = self.estimator.predict(X)
         return X

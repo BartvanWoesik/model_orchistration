@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 import yaml
 from sklearn.linear_model import LogisticRegression
@@ -10,8 +11,9 @@ from model_chassis.model_step.modelstep import EstimatorStep
 def train_data():
     multiplier = 100
     X = np.array([[1, 2], [3, 4]] * multiplier)
+    X = pd.DataFrame(X)
     y = [0, 1] * multiplier
-    return np.array(X), np.array(y)
+    return X, np.array(y)
 
 
 @pytest.fixture

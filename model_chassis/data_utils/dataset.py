@@ -218,7 +218,7 @@ class Dataset(dict):
         available_columns = self.columns
         table_str += "\nAvailable Columns:\n"
         for column in available_columns:
-            table_str += f"{column}\n"
+            table_str += f"{column} ({self.data[column].dtype.name})\n"
         return table_str
 
     @property
@@ -306,7 +306,10 @@ class Dataset(dict):
             Any: The item corresponding to the given key.
         """
         indexes = super().__getitem__(key)
-        data = self.data.drop_columns(columns=self.splits_columns)
+        if self.splits_columns is not None:
+            data = self.data.drop_columns(columns=self.splits_columns)
+        else:
+            data = self.data
         return (
             data.get_indexes(indexes).drop_columns(columns=self.target_column),
             data.get_indexes(indexes).get_columns_by_name(self.target_column),

@@ -72,11 +72,12 @@ class ModelOrchestrator:
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
         self.evaluator = evaluator
         self.tune_strategy = tune_strategy(
-            tune_direction, self.pipemold, self.evaluator.metrics[tune_metric], run_name
+            tune_direction, self.pipemold, evaluator, tune_metric, run_name
         )
         self.run_name: str = run_name
         self._is_tuned = False
         self._best_params = None
+        self.create_meta_data()
 
     def store_model(self, filemame: str) -> None:
         """

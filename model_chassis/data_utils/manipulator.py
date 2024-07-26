@@ -1,7 +1,32 @@
-from functools import reduce
+from copy import deepcopy
+from functools import reduce, wraps
 from typing import Callable, TypeVar
 
 T = TypeVar("T")
+
+
+def safe(fn):
+    """
+    A decorator that creates a safe version of the decorated function.
+    The safe version of the function makes a deep copy of the arguments
+    and keyword arguments before calling the original function.
+    This ensures that the original arguments are not modified during the function call.
+
+    Args:
+        fn (function): The function to be decorated.
+
+    Returns:
+        function: The safe version of the decorated function.
+    """
+
+    @wraps(fn)
+    def wrapper(self, *args, **kwargs):
+        cp_args = deepcopy(args)
+        cp_kwargs = deepcopy(kwargs)
+        res = fn(self, *cp_args, **cp_kwargs)
+        return res
+
+    return wrapper
 
 
 class DataManipulator:
@@ -51,6 +76,7 @@ class DataManipulator:
 
         return reduce(compose, func_tup, lambda x: x)
 
+    @safe
     def transform_data(self, data: T) -> T:
         """
         Transforms the input data using the pipeline steps.

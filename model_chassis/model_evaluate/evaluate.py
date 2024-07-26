@@ -1,4 +1,7 @@
 import inspect
+from copy import deepcopy
+
+import pandas as pd
 
 
 class AttributeErrorNoSplit(Exception):
@@ -52,7 +55,7 @@ class Evaluate:
         self._validate_metrics(value)
         self._metrics = value
 
-    def evaluate(self, X, y, pipeline):
+    def evaluate(self, X, y, pipeline, *args, **kwargs):
         """
         Evaluates the model using cross-validation.
 
@@ -67,12 +70,18 @@ class Evaluate:
         assert len(X) == len(
             y
         ), f"X and y should be same length but got {len(X)} and {len(y)}"
-        results = self.run_evaluation(X, y, pipeline)
+        results = self.run_evaluation(X, y, pipeline, *args, **kwargs)
         results = self._flatten_results(results)
         results = self._aggregate_results(results)
         return results
 
-    def run_evaluation(self, X, y, pipeline):
+    def _find_y_in_signature(self, signature):
+        for param in signature.parameters.values():
+            if param.name == "y":
+                return True
+        return False
+
+    def run_evaluation(self, X, y, pipeline, *args, **kwargs):
         """
         Runs the evaluation process for each fold.
 
@@ -85,14 +94,71 @@ class Evaluate:
             The evaluation results for each fold.
         """
         results = []
-        for _, (train_idx, test_idx) in enumerate(self.cv_strategy.split(X)):
-            model = pipeline.fit(X[train_idx], y[train_idx])
-            predictions = model.predict(X[test_idx])
-            fold_results = {}
-            for metric_name, metric_func in self.metrics.items():
-                fold_results[metric_name] = float(metric_func(y[test_idx], predictions))
-            results.append(fold_results)
+        cv_signature = inspect.signature(self.cv_strategy.split)
+        # We need to choose a way to get the indexes from the data
+        X = pd.DataFrame(deepcopy(X))
+        # split strategy can take y and groups based an the prefered cv_strategy, but should only be provided if needed
+        if self._find_y_in_signature(cv_signature):
+            for _, (train_idx, test_idx) in enumerate(
+                self.cv_strategy.split(X, y, *args, **kwargs)
+            ):
+                fold_results = self._predict_and_evaluate(
+                    X.loc[train_idx],
+                    X.loc[test_idx],
+                    y[train_idx],
+                    y[test_idx],
+                    pipeline,
+                )
+                results.append(fold_results)
+        else:
+            for _, (train_idx, test_idx) in enumerate(
+                self.cv_strategy.split(X, *args, **kwargs)
+            ):
+                fold_results = self._predict_and_evaluate(
+                    X.loc[train_idx],
+                    X.loc[test_idx],
+                    y[train_idx],
+                    y[test_idx],
+                    pipeline,
+                )
+                results.append(fold_results)
         return results
+
+    def _predict_and_evaluate(self, X_train, X_test, y_train, y_test, pipeline):
+        predictions = self._fit_predict(X_train, X_test, y_train, pipeline)
+        fold_results = self.get_metric_results(y_test, predictions)
+        return fold_results
+
+    def get_metric_results(self, y, pred):
+        """
+        Get the evaluation results for each metric.
+
+        Args:
+            y: The target labels.
+            pred: The predicted labels.
+
+        Returns:
+            The evaluation results for each metric.
+        """
+        results = {}
+        for metric_name, metric_func in self.metrics.items():
+            results[metric_name] = float(metric_func(y, pred))
+        return results
+
+    def _fit_predict(self, X_train, X_test, y, pipeline):
+        """
+        Fits the pipeline to the training data and predicts the labels for the input data.
+
+        Parameters:
+            X (array-like): The input features.
+            y (array-like): The target labels.
+            pipeline (object): The pipeline object to fit and predict with.
+
+        Returns:
+            array-like: The predicted labels for the input data.
+        """
+        pipeline.fit(X_train, y)
+        return pipeline.predict(X_test)
 
     def _flatten_results(self, results):
         """

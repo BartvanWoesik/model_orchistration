@@ -34,10 +34,11 @@ class OptunaTuning(TuningBase):
 
     """
 
-    def __init__(self, direction, pipeline_mold, metric, run_name):
+    def __init__(self, direction, pipeline_mold, evaluate, metric, run_name):
         self.direction = direction
         self.pipeline_mold = pipeline_mold
-        self.metric = metric
+        self.evaluate = evaluate
+        self.metric: str = metric
         self.study = optuna.create_study(
             direction=direction, study_name=f"{run_name}_tuning)"
         )
@@ -71,10 +72,8 @@ class OptunaTuning(TuningBase):
         )
 
         model = self.pipeline_mold.get_pipeline()
-        model.fit(X, y)
-        pred = model.predict(X)
-        score = self.metric(y, pred)
-        return score
+        score = self.evaluate.evaluate(X, y, model)
+        return score[self.metric]
 
     def _construct_trial_name(self, path: str, param: str) -> str:
         """

@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 from sklearn.datasets import make_classification
 from sklearn.metrics import accuracy_score
@@ -39,7 +40,7 @@ class TestModelOrchestrator:
 
     def test_fit_with_default_params(self, model_orchestrator):
         X, y = make_classification(n_samples=100, n_features=20, random_state=42)
-        metrics = model_orchestrator.fit_with_default_params(X, y)
+        metrics = model_orchestrator.fit_with_default_params(pd.DataFrame(X), y)
         assert isinstance(metrics, dict)
         assert "accuracy" in metrics
         assert isinstance(metrics["accuracy"], float)
