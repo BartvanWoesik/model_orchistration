@@ -264,6 +264,30 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         ), "The last step in the pipeline must be a Estimator."
         self.estimator = self.return_last_step()
 
+    def predict_proba(self, X: ndarray) -> ndarray:
+        """
+        Makes predictions using the fitted pipeline on the input data X.
+
+        Parameters:
+            X: The input data.
+
+        Returns:
+            X: The predicted values.
+
+        """
+        # Everything is an transformer except the last step
+        for _, step in list(self.steps.items())[:-1]:
+            assert isinstance(
+                step, TransformerStep | ModelPipelineBase | EstimatorStep
+            ), "The step must be a ModelStep or ModelPipeline."
+            if hasattr(step, "transform"):
+                X = step.transform(X)
+            else:
+                X = pd.DataFrame(step.predict(X))
+
+        X = self.estimator.predict_proba(X)
+        return X
+
     def fit(self, X: ndarray, y: list) -> Self:
         """
         Fits the pipeline to the given input data X and target variable y.

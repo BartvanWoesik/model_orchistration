@@ -111,6 +111,8 @@ class OptunaTuning(TuningBase):
             trial_param = trial.suggest_int(trial_name, *values["search_space"])
         elif values["trial_type"] == "str":
             trial_param = trial.suggest_categorical(trial_name, values["search_space"])
+        elif values["trial_type"] == "float":
+            trial_param = trial.suggest_float(trial_name, *values["search_space"])
         else:
             trial_param = values["default_value"]
 

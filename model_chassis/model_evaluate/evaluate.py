@@ -230,7 +230,8 @@ class Evaluate:
     @staticmethod
     def _validate_metrics_dict(metrics):
         if not isinstance(metrics, dict) or not all(
-            isinstance(k, str) and callable(v) for k, v in metrics.items()
+            isinstance(k, str) and (callable(v) or isinstance(v, dict))
+            for k, v in metrics.items()
         ):
             raise TypeError(
                 "metrics must be a dictionary with string keys and callable values"
