@@ -1,7 +1,9 @@
 import inspect
 from copy import deepcopy
+from functools import partial
 
 import pandas as pd
+from omegaconf.dictconfig import DictConfig
 
 
 class AttributeErrorNoSplit(Exception):
@@ -229,8 +231,8 @@ class Evaluate:
 
     @staticmethod
     def _validate_metrics_dict(metrics):
-        if not isinstance(metrics, dict) or not all(
-            isinstance(k, str) and (callable(v) or isinstance(v, dict))
+        if not isinstance(metrics, dict | DictConfig) or not all(
+            isinstance(k, str) and (callable(v) or isinstance(v, partial))
             for k, v in metrics.items()
         ):
             raise TypeError(

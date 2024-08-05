@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Self
+from typing import Any, List, Optional, Self
 
 from numpy import ndarray
 
@@ -50,6 +50,7 @@ class ModelStep(BaseModelStep, ModelStepMixin):
         name: str,
         modelcomponent: Any,
         hyperparameters: dict[str, Any] | None = None,
+        columns: Optional[List[int]] = None,
     ):
         """
         Initializes a new instance of the ModelStep class.
@@ -57,6 +58,7 @@ class ModelStep(BaseModelStep, ModelStepMixin):
         Args:
             name (str): The name of the model step.
             hyperparameters (Dict, optional): The hyperparameters for the model step. Defaults to None.
+            columns (List[int], optional): The columns to apply the transformation to. Defaults to None.
         """
         self.name: str = name
         self._is_fitted: bool = False
@@ -65,6 +67,7 @@ class ModelStep(BaseModelStep, ModelStepMixin):
 
         self.hyperparameters: dict = hyperparameters
         self.modelcomponent = modelcomponent(**self.hyperparameters)
+        self.columns = columns
 
     def fit(self, X: ndarray, y: list) -> Self:
         """
@@ -141,6 +144,7 @@ class TransformerStep(ModelStep):
         name (str): The name of the step.
         transformer: The transformer object to be applied.
         hyperparameters (Dict, optional): The hyperparameters for the transformer. Defaults to None.
+        columns (List[int], optional): The columns to apply the transformation to. Defaults to None.
 
     Attributes:
         transformer: The transformer object.
@@ -169,4 +173,10 @@ class TransformerStep(ModelStep):
         """
         if not self._check_is_fitted():
             raise NotFittedError(self.name)
-        return self.modelcomponent.transform(X)
+
+        if self.columns is not None:
+            X[:, self.columns] = self.modelcomponent.transform(X[:, self.columns])
+        else:
+            X = self.modelcomponent.transform(X)
+
+        return X

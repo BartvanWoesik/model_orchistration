@@ -102,21 +102,21 @@ class OptunaTuning(TuningBase):
 
         Returns:
             Any: The suggested value for the trial parameter.
-
         """
-        trial_param: str | bool | int
-        if values["trial_type"] == "bool":
-            trial_param = trial.suggest_categorical(trial_name, [True, False])
-        elif values["trial_type"] == "int_":
-            trial_param = trial.suggest_int(trial_name, *values["search_space"])
-        elif values["trial_type"] == "str":
-            trial_param = trial.suggest_categorical(trial_name, values["search_space"])
-        elif values["trial_type"] == "float":
-            trial_param = trial.suggest_float(trial_name, *values["search_space"])
-        else:
-            trial_param = values["default_value"]
+        if "search_space" not in values:
+            return values["default_value"]
 
-        return trial_param
+        trial_type = values["trial_type"]
+        search_space = values["search_space"]
+
+        suggest_methods = {
+            "bool": lambda: trial.suggest_categorical(trial_name, [True, False]),
+            "int_": lambda: trial.suggest_int(trial_name, *search_space),
+            "str": lambda: trial.suggest_categorical(trial_name, search_space),
+            "float": lambda: trial.suggest_float(trial_name, *search_space),
+        }
+
+        return suggest_methods.get(trial_type, lambda: values["default_value"])()
 
     def set_trial_params(
         self, hyperparameters: dict[str, Any], trial: Trial
