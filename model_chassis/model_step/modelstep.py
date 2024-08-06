@@ -77,7 +77,10 @@ class ModelStep(BaseModelStep, ModelStepMixin):
             X: The input features.
             y: The target variable.
         """
-        self.modelcomponent.fit(X, y)
+        if self.columns is not None:
+            self.modelcomponent.fit(X[self.columns], y)
+        else:
+            self.modelcomponent.fit(X, y)
         self._is_fitted = True
         return self
 
@@ -175,8 +178,9 @@ class TransformerStep(ModelStep):
             raise NotFittedError(self.name)
 
         if self.columns is not None:
-            X[:, self.columns] = self.modelcomponent.transform(X[:, self.columns])
+            X[list(self.columns)] = self.modelcomponent.transform(X[self.columns])
         else:
-            X = self.modelcomponent.transform(X)
-
+            cols = X.columns
+            _X = self.modelcomponent.transform(X)
+            X[cols] = _X
         return X

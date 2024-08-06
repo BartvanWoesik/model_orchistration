@@ -62,6 +62,7 @@ class ModelOrchestrator:
         evaluator: Evaluate,
         tune_direction: str = "maximize",
         tune_metric: str = "accuracy",
+        features: list[str] = None,
     ) -> None:
         assert (
             tune_metric in evaluator.metrics.keys()
@@ -74,6 +75,7 @@ class ModelOrchestrator:
         self.tune_strategy = tune_strategy(
             tune_direction, self.pipemold, evaluator, tune_metric, run_name
         )
+        self.features = features
         self.run_name: str = run_name
         self._is_tuned = False
         self._best_params = None
@@ -110,6 +112,8 @@ class ModelOrchestrator:
             y (array-like): The target values.
 
         """
+        if self.features is not None:
+            X = X[self.features]
         self.pipeline.fit(X, y)
         self.metrics = self.evaluator.evaluate(X, y, self.pipeline)
 

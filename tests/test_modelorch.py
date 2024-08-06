@@ -48,10 +48,10 @@ class TestModelOrchestrator:
     def test_fit_with_best_params(self, model_orchestrator):
         X, y = make_classification(n_samples=100, n_features=20, random_state=42)
         with pytest.raises(ValueError):
-            model_orchestrator.fit_with_best_params(X, y)
+            model_orchestrator.fit_with_best_params(pd.DataFrame(X), y)
 
         model_orchestrator.tune(X, y, n_trials=10)
-        metrics = model_orchestrator.fit_with_best_params(X, y)
+        metrics = model_orchestrator.fit_with_best_params(pd.DataFrame(X), y)
         assert isinstance(metrics, dict)
         assert "accuracy" in metrics
         assert isinstance(metrics["accuracy"], float)
@@ -63,7 +63,7 @@ class TestModelOrchestrator:
 
     def test_store_model_pipeline(self, model_orchestrator):
         X, y = make_classification(n_samples=100, n_features=20, random_state=42)
-        model_orchestrator.fit_with_default_params(X, y)
+        model_orchestrator.fit_with_default_params(pd.DataFrame(X), y)
         model_orchestrator.store_model_pipeline()
         # Assert that the pipeline file exists
 

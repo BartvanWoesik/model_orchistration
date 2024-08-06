@@ -8,6 +8,24 @@ from numpy import ndarray
 from model_chassis.model_step.modelstep import EstimatorStep, ModelStep, TransformerStep
 
 
+class ReconstructorBase(ABC):
+    @abstractmethod
+    def reconstruct(self, X, cols):
+        pass
+
+
+class PandasReconstructor(ReconstructorBase):
+    def __init__(self, X, cols):
+        self.X = X
+        self.cols = cols
+
+    def __call__(self):
+        return self.reconstruct(self.X, self.cols)
+
+    def reconstruct(self, X, cols):
+        return pd.DataFrame(X, columns=cols)
+
+
 class ModelPipelineBase(ABC):
     """
     A base class for defining a model pipeline.
@@ -184,6 +202,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
 
     def __init__(self, steps: dict[str, ModelPipelineBase] | dict[str, ModelStep]):
         self.steps = steps
+        self.reconstructor = PandasReconstructor
         assert self.validate_last_step(
             check_type=TransformerStep
         ), "The last step in the pipeline must be a transformer."
@@ -199,6 +218,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
         Returns:
             self: The fitted pipeline.
         """
+
         for _, step in self.steps.items():
             step.fit(X, y)
             X = step.transform(X)
@@ -229,10 +249,16 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
         Returns:
             X: The transformed data.
         """
-        for _, step in self.steps.items():
-            if hasattr(step, "transform"):
-                X = step.transform(X)
 
+        for _, step in self.steps.items():
+            if hasattr(X, "columns"):
+                cols = X.columns
+            else:
+                cols = None
+            if hasattr(step, "transform"):
+                _X = step.transform(X)
+            if cols is not None:
+                X[cols] = self.reconstructor(_X, cols)()
         return X
 
     def store_model_as_pickle(self, filename: str):
@@ -259,6 +285,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
 
     def __init__(self, steps: dict[str, ModelPipelineBase] | dict[str, ModelStep]):
         self.steps = steps
+        self.reconstructor = PandasReconstructor
         assert self.validate_last_step(
             check_type=EstimatorStep
         ), "The last step in the pipeline must be a Estimator."
@@ -280,8 +307,14 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
             assert isinstance(
                 step, TransformerStep | ModelPipelineBase | EstimatorStep
             ), "The step must be a ModelStep or ModelPipeline."
+            if hasattr(X, "columns"):
+                cols = X.columns
+            else:
+                cols = None
             if hasattr(step, "transform"):
                 X = step.transform(X)
+                if cols:
+                    X = self.reconstructor(X, cols)()
             else:
                 X = pd.DataFrame(step.predict(X))
 
@@ -303,7 +336,16 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         for _, step in self.steps.items():
             step.fit(X, y)
             if not isinstance(step, EstimatorStep):
-                X = step.transform(X)
+                if hasattr(X, "columns"):
+                    cols = X.columns
+                else:
+                    cols = None
+                if hasattr(step, "transform"):
+                    _X = step.transform(X)
+                    if cols is not None:
+                        X = self.reconstructor(_X, cols)()
+                    else:
+                        X = _X
         return self
 
     def predict(self, X: ndarray) -> ndarray:
