@@ -1,7 +1,8 @@
-from abc import ABC, abstractmethod
 from typing import Any, List, Optional, Self
 
 from numpy import ndarray
+
+from model_chassis.model_step.modelstepbase import BaseModelStep
 
 
 class NotFittedError(Exception):
@@ -12,12 +13,6 @@ class NotFittedError(Exception):
         self.step_name = step_name
         self.message = f"{message} Step: {step_name}"
         super().__init__(self.message)
-
-
-class BaseModelStep(ABC):
-    @abstractmethod
-    def fit(self, X: ndarray, y: list) -> Self:
-        pass
 
 
 class ModelStepMixin:
