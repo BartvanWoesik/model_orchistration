@@ -59,3 +59,7 @@ addopts = "--cov=model_chassis --cov-report xml --cov-report term-missing"
 [tool.mypy]
 ignore_missing_imports = true
 mypy_path="./model_chassis"
+
+
+[tool.ruff]
+exclude = ["__init__.py"]
