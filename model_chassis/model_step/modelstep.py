@@ -1,8 +1,9 @@
-from typing import Any, List, Optional, Self
+from typing import Any, List, Optional, Self, TypeVar
 
-from numpy import ndarray
-
+from model_chassis.data_utils.datasetbase import df
 from model_chassis.model_step.modelstepbase import BaseModelStep
+
+T = TypeVar("T", bound=df)
 
 
 class NotFittedError(Exception):
@@ -64,7 +65,7 @@ class ModelStep(BaseModelStep, ModelStepMixin):
         self.modelcomponent = modelcomponent(**self.hyperparameters)
         self.columns = columns
 
-    def fit(self, X: ndarray, y: list) -> Self:
+    def fit(self, X: df, y: list) -> Self:
         """
         Fits the model step to the given input data.
 
@@ -99,7 +100,7 @@ class EstimatorStep(ModelStep):
         predict_proba(X): Computes class probabilities using the fitted estimator.
     """
 
-    def predict(self, X: ndarray) -> ndarray:
+    def predict(self, X: T) -> T:
         """
         Makes predictions using the fitted estimator.
 
@@ -116,7 +117,7 @@ class EstimatorStep(ModelStep):
         else:
             raise AttributeError("Estimator does not have 'predict' method.")
 
-    def predict_proba(self, X: ndarray) -> ndarray:
+    def predict_proba(self, X: T) -> T:
         """
         Computes class probabilities using the fitted estimator.
 
@@ -155,7 +156,7 @@ class TransformerStep(ModelStep):
 
     """
 
-    def transform(self, X: ndarray) -> ndarray:
+    def transform(self, X: T) -> T:
         """
         Applies the fitted transformer to the data.
 

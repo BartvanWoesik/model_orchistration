@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import Self
 
-from numpy import ndarray
+from model_chassis.data_utils.datasetbase import df
 
 
 class BaseModelStep(ABC):
     @abstractmethod
-    def fit(self, X: ndarray, y: list) -> Self:
+    def fit(self, X: df, y: list) -> Self:
         pass

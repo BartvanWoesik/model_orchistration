@@ -3,9 +3,9 @@ from functools import partial
 from typing import Any
 
 import optuna
-from numpy import ndarray
 from optuna.trial import Trial
 
+from model_chassis.data_utils.datasetbase import df
 from model_chassis.model_tuning.tuning_base import TuningBase
 
 
@@ -142,7 +142,7 @@ class OptunaTuning(TuningBase):
 
         return trial_params
 
-    def find_best_hyperparameters(self, X: ndarray, y: list, n_trials: int):
+    def find_best_hyperparameters(self, X: df, y: list, n_trials: int):
         """
         Performs hyperparameter tuning.
 

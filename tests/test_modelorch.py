@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 from sklearn.datasets import make_classification
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import KFold
 
 from model_chassis.model_evaluate.evaluate import Evaluate
@@ -16,14 +16,14 @@ def model_orchestrator(pipeline_mold_config):
     collector = ParamCollector()
     run_name = "test_run"
     tune_strategy = OptunaTuning
-    evaluator = Evaluate(KFold(), {"accuracy": accuracy_score})
+    evaluator = Evaluate(KFold(), {"MAE": mean_absolute_error})
     return ModelOrchestrator(
         pipeline_mold_config,
-        collector,
         run_name,
         tune_strategy,
         PipelineMold,
         evaluator,
+        collector,
     )
 
 
@@ -42,8 +42,8 @@ class TestModelOrchestrator:
         X, y = make_classification(n_samples=100, n_features=20, random_state=42)
         metrics = model_orchestrator.fit_with_default_params(pd.DataFrame(X), y)
         assert isinstance(metrics, dict)
-        assert "accuracy" in metrics
-        assert isinstance(metrics["accuracy"], float)
+        assert "MAE" in metrics
+        assert isinstance(metrics["MAE"], float)
 
     def test_fit_with_best_params(self, model_orchestrator):
         X, y = make_classification(n_samples=100, n_features=20, random_state=42)
@@ -53,8 +53,8 @@ class TestModelOrchestrator:
         model_orchestrator.tune(X, y, n_trials=10)
         metrics = model_orchestrator.fit_with_best_params(pd.DataFrame(X), y)
         assert isinstance(metrics, dict)
-        assert "accuracy" in metrics
-        assert isinstance(metrics["accuracy"], float)
+        assert "MAE" in metrics
+        assert isinstance(metrics["MAE"], float)
 
     def test_store_model_meta_data(self, model_orchestrator):
         model_orchestrator.create_meta_data()

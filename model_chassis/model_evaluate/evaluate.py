@@ -1,9 +1,17 @@
 import inspect
 from copy import deepcopy
 from functools import partial
+from typing import Protocol
 
 import pandas as pd
 from omegaconf.dictconfig import DictConfig
+from sklearn.metrics import mean_absolute_error
+from sklearn.model_selection import KFold
+
+
+class EvaluateProtocol(Protocol):
+    def evaluate(self, X, y, pipeline, *args, **kwargs):
+        ...
 
 
 class AttributeErrorNoSplit(Exception):
@@ -12,7 +20,7 @@ class AttributeErrorNoSplit(Exception):
         super().__init__(self.message)
 
 
-class Evaluate:
+class Evaluate(EvaluateProtocol):
     """
     Class for evaluating machine learning models using cross-validation.
 
@@ -33,11 +41,14 @@ class Evaluate:
         _validate_metrics: Validates the evaluation metrics.
     """
 
-    def __init__(self, cv_strategy, metrics):
+    def __init__(self, cv_strategy=KFold(random_state=42, shuffle=True), metrics=None):
         self._cv_strategy = None
         self.cv_strategy = cv_strategy  # This will call the setter and validate
         self._metrics = None
-        self.metrics = metrics  # This will call the setter and validate
+        if metrics is None:
+            self.metrics = {"MAE": mean_absolute_error}
+        else:
+            self.metrics = metrics  # This will call the setter and validate
 
     @property
     def cv_strategy(self):
@@ -72,7 +83,7 @@ class Evaluate:
         assert len(X) == len(
             y
         ), f"X and y should be same length but got {len(X)} and {len(y)}"
-        results = self.run_evaluation(X, y, pipeline, *args, **kwargs)
+        results = self._run_evaluation(X, y, pipeline, *args, **kwargs)
         results = self._flatten_results(results)
         results = self._aggregate_results(results)
         return results
@@ -83,7 +94,7 @@ class Evaluate:
                 return True
         return False
 
-    def run_evaluation(self, X, y, pipeline, *args, **kwargs):
+    def _run_evaluation(self, X, y, pipeline, *args, **kwargs):
         """
         Runs the evaluation process for each fold.
 

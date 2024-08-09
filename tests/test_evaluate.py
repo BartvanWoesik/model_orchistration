@@ -42,7 +42,7 @@ class TestEvaluate:
 
     def test_evaluate_with_invalid_metrics(self, cv_strategy):
         with pytest.raises(TypeError):
-            Evaluate(cv_strategy=cv_strategy, metrics=None)
+            Evaluate(cv_strategy=cv_strategy, metrics="Wrong Metric")
 
     def test_evaluate_with_invalid_metric_arguments(self, cv_strategy):
         metrics = {"custom_metric": lambda x: x}

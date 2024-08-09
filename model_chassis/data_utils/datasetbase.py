@@ -1,10 +1,40 @@
 from abc import ABC, abstractmethod
-from typing import Any, Callable, Optional, Protocol, Self, TypeVar, Union
+from typing import Any, Callable, Optional, Protocol, Self, Union
 
 import pandas as pd
 from numpy import ndarray
 
-T = TypeVar("T")
+
+class df(Protocol):
+    columns: Any
+
+    def __getitem__(self, key: Any) -> Any:
+        ...
+
+    def __setitem__(self, key: Any, value: Any) -> None:
+        ...
+
+
+class DataBase(ABC):
+    @abstractmethod
+    def get_columns_names(self) -> list[str]:
+        pass
+
+    @abstractmethod
+    def get_columns_by_name(self, columns: list[str] | str) -> Self:
+        pass
+
+    @abstractmethod
+    def drop_columns(self, columns: list[str] | None) -> Self:
+        pass
+
+    @abstractmethod
+    def get_size(self) -> tuple[int, int]:
+        pass
+
+    @abstractmethod
+    def get_indexes(self, indexes):
+        pass
 
 
 class DatasetProtocol(Protocol):
@@ -12,9 +42,7 @@ class DatasetProtocol(Protocol):
     target_column: str
     name: str
     _is_data_splitted: bool
-    data: T
-    _X: T
-    _y: ndarray
+    data: df
     splits: dict[str, list[bool]]
 
     def __init__(
@@ -28,11 +56,11 @@ class DatasetProtocol(Protocol):
         ...
 
     @property
-    def X(self) -> T:
+    def X(self):
         ...
 
     @property
-    def y(self) -> T:
+    def y(self):
         ...
 
     @property
@@ -67,25 +95,3 @@ class DatasetProtocol(Protocol):
         splits_columns=None,
     ) -> "DatasetProtocol":
         ...
-
-
-class DataBase(ABC):
-    @abstractmethod
-    def get_columns_names(self) -> list[str]:
-        pass
-
-    @abstractmethod
-    def get_columns_by_name(self, columns: list[str] | str) -> Self:
-        pass
-
-    @abstractmethod
-    def drop_columns(self, columns: list[str] | None) -> Self:
-        pass
-
-    @abstractmethod
-    def get_size(self) -> tuple[int, int]:
-        pass
-
-    @abstractmethod
-    def get_indexes(self, indexes):
-        pass

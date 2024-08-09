@@ -2,8 +2,8 @@ import pickle as pkl
 from typing import Any, Self
 
 import pandas as pd
-from numpy import ndarray
 
+from model_chassis.data_utils.datasetbase import df
 from model_chassis.model_pipeline.pipelinebase import (
     ModelPipelineBase,
     ReconstructorBase,
@@ -144,7 +144,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
             check_type=TransformerStep
         ), "The last step in the pipeline must be a transformer."
 
-    def fit(self, X: ndarray, y: list) -> Self:
+    def fit(self, X: df, y: list) -> Self:
         """
         Fit the pipeline to the training data.
 
@@ -161,7 +161,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
             X = step.transform(X)
         return self
 
-    def fit_transform(self, X: ndarray, y: list) -> ndarray:
+    def fit_transform(self, X: df, y: list) -> df:
         """
         Fits the model to the training data and transforms the input data.
 
@@ -176,7 +176,7 @@ class TransformerPipeline(PipeMixin, ModelPipelineBase):
         self.fit(X, y)
         return self.transform(X)
 
-    def transform(self, X: ndarray) -> ndarray:
+    def transform(self, X: df) -> df:
         """
         Transform the data using the pipeline.
 
@@ -228,7 +228,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         ), "The last step in the pipeline must be a Estimator."
         self.estimator = self.return_last_step()
 
-    def predict_proba(self, X: ndarray) -> ndarray:
+    def predict_proba(self, X: df) -> df:
         """
         Makes predictions using the fitted pipeline on the input data X.
 
@@ -258,7 +258,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         X = self.estimator.predict_proba(X)
         return X
 
-    def fit(self, X: ndarray, y: list) -> Self:
+    def fit(self, X: df, y: list) -> Self:
         """
         Fits the pipeline to the given input data X and target variable y.
 
@@ -285,7 +285,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
                         X = _X
         return self
 
-    def predict(self, X: ndarray) -> ndarray:
+    def predict(self, X: df) -> df:
         """
         Makes predictions using the fitted pipeline on the input data X.
 
@@ -309,7 +309,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
         X = self.estimator.predict(X)
         return X
 
-    def transform(self, X: ndarray) -> ndarray:
+    def transform(self, X: df) -> df:
         """
         Transforms the input data X using the fitted pipeline.
 
@@ -326,7 +326,7 @@ class EstimatorPipeline(ModelPipelineBase, PipeMixin):
                 X = step.transform(X)
         return X
 
-    def fit_transform(self, X: ndarray, y: list) -> ndarray:
+    def fit_transform(self, X: df, y: list) -> df:
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
 

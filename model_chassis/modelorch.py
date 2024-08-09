@@ -6,10 +6,11 @@ import pickle
 from copy import deepcopy
 from typing import Any, Protocol, Type
 
-from numpy import ndarray
 from omegaconf.dictconfig import DictConfig
 
-from model_chassis.model_evaluate.evaluate import Evaluate
+from model_chassis.data_utils.datasetbase import df
+from model_chassis.model_evaluate.evaluate import Evaluate, EvaluateProtocol
+from model_chassis.model_pipeline import ParamCollector
 from model_chassis.model_pipeline.paramcollect import ParamCollectorBase
 from model_chassis.model_pipeline.pipeline import ModelPipelineBase
 from model_chassis.model_tuning.tuning_base import TuningBase
@@ -55,23 +56,24 @@ class ModelOrchestrator:
     def __init__(
         self,
         cfg: dict[str, Any],
-        collector: ParamCollectorBase,
         run_name: str,
         tune_strategy: Type[TuningBase],
         pipemold: Type[PipeilneMoldProtocol],
-        evaluator: Evaluate,
+        evaluator: EvaluateProtocol = Evaluate(),
+        collector: ParamCollectorBase = ParamCollector(),
         tune_direction: str = "maximize",
-        tune_metric: str = "accuracy",
-        features: list[str] = None,
+        tune_metric: str = "MAE",
+        features: list[str] | None = None,
     ) -> None:
         assert (
             tune_metric in evaluator.metrics.keys()
         ), "Evaluator should contain metric to perform tuning on "
         self.cfg: dict = cfg
         self.collector: ParamCollectorBase = collector
+
         self.pipemold: PipeilneMoldProtocol = pipemold(deepcopy(cfg), self.collector)
         self.pipeline: ModelPipelineBase = self.pipemold.get_pipeline()
-        self.evaluator = evaluator
+        self.evaluator: EvaluateProtocol = evaluator
         self.tune_strategy = tune_strategy(
             tune_direction, self.pipemold, evaluator, tune_metric, run_name
         )
@@ -103,7 +105,7 @@ class ModelOrchestrator:
             self.pipemold.hyperparameters,
         )
 
-    def _fit(self, X: ndarray, y: list) -> None:
+    def _fit(self, X: df, y: list) -> None:
         """
         Fit the model.
 
@@ -117,7 +119,7 @@ class ModelOrchestrator:
         self.pipeline.fit(X, y)
         self.metrics = self.evaluator.evaluate(X, y, self.pipeline)
 
-    def fit_with_default_params(self, X: ndarray, y: list) -> dict[str, float]:
+    def fit_with_default_params(self, X: df, y: list) -> dict[str, float]:
         """
         Fit the model with default parameters.
 
@@ -136,7 +138,7 @@ class ModelOrchestrator:
         self._fit(X, y)
         return self.metrics
 
-    def fit_with_best_params(self, X: ndarray, y: list) -> dict[str, float]:
+    def fit_with_best_params(self, X: df, y: list) -> dict[str, float]:
         """
         Fit the model with the best parameters.
 
@@ -205,7 +207,7 @@ class ModelOrchestrator:
         with open("pipeline.pkl", "wb") as f:
             pickle.dump(self.pipeline, f)
 
-    def tune(self, X: ndarray, y: list, n_trials: int = 1000) -> None:
+    def tune(self, X: df, y: list, n_trials: int = 1000) -> None:
         """
         Tune the model.
 

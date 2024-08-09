@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 
-from numpy import ndarray
-
+from model_chassis.data_utils.datasetbase import df
 from model_chassis.model_step.modelstep import ModelStep
 
 
@@ -40,21 +39,21 @@ class ModelPipelineBase(ABC):
         return list(self.steps.keys())
 
     @abstractmethod
-    def fit(self, X: ndarray, y: list):
+    def fit(self, X: df, y: list):
         """
         Fits the pipeline to the training data.
         """
         pass
 
     @abstractmethod
-    def fit_transform(self, X: ndarray, y: list):
+    def fit_transform(self, X: df, y: list):
         """
         Fits the pipeline to the given input data X and target variable y, then transforms the input data X.
         """
         pass
 
     @abstractmethod
-    def transform(self, X: ndarray):
+    def transform(self, X: df):
         """
         Transforms the input data X using the fitted pipeline.
         """
