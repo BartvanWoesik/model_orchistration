@@ -1,3 +1,4 @@
+from functools import reduce
 from typing import Any, Callable, Self
 
 import pandas as pd
@@ -96,6 +97,8 @@ class Dataset(dict):
         target_column: str = "y",
         name: str = "dataset",
         splits_columns: list[str] | None = None,
+        transform_function: list[Callable[[Any], Any]] | None = None,
+        dataformat=PandasData,
     ) -> None:
         """
         Initialize a Dataset object.
@@ -114,8 +117,12 @@ class Dataset(dict):
         self.target_column = target_column
         self.splits_columns = splits_columns
         self.name = name
+        if transform_function is not None:
+            self.data_pipeline = self._composite_function(transform_function)
+            self.data: DataBase = dataformat(self.data_pipeline(data))
+        else:
+            self.data = dataformat(data)
         self._is_data_splitted = False
-        self.data: DataBase = data
 
         self._split_data()
         super().__init__(self.splits)
@@ -285,3 +292,21 @@ class Dataset(dict):
             name=name,
             splits_columns=splits_columns,
         )
+
+    def _composite_function(self, *func):
+        """
+        Composes multiple functions into a single function.
+
+        Args:
+            *func: Variable number of functions to be composed.
+
+        Returns:
+            A function that represents the composition of the input functions.
+        """
+        # We need to reverse the order of the functions to get the correct order of execution
+        func_tup = tuple(func[0][::-1])
+
+        def compose(f, g):
+            return lambda x: f(g(x))
+
+        return reduce(compose, func_tup, lambda x: x)

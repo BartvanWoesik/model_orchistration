@@ -207,7 +207,7 @@ class ModelOrchestrator:
         with open("pipeline.pkl", "wb") as f:
             pickle.dump(self.pipeline, f)
 
-    def tune(self, X: df, y: list, n_trials: int = 1000) -> None:
+    def tune(self, X: df, y: list, n_trials: int = 1000, **kwargs) -> None:
         """
         Tune the model.
 
@@ -217,7 +217,9 @@ class ModelOrchestrator:
             n_trials (int, optional): Number of tuning trials. Defaults to 1000.
 
         """
-        self._best_params = self.tune_strategy.find_best_hyperparameters(X, y, n_trials)
+        self._best_params = self.tune_strategy.find_best_hyperparameters(
+            X, y, n_trials, **kwargs
+        )
         self._is_tuned = True
 
     @property

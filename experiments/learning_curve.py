@@ -16,7 +16,7 @@ common_params = {
     "X": X,
     "y": y,
     "train_sizes": np.linspace(0.1, 1.0, 5),
-    "cv": ShuffleSplit(n_splits=50, test_size=0.2, random_state=0),
+    "cv": ShuffleSplit(n_splits=20, test_size=0.2, random_state=0),
     "score_type": "both",
     "n_jobs": 4,
     "line_kw": {"marker": "o"},

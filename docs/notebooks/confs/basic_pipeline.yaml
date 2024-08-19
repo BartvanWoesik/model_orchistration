@@ -14,7 +14,7 @@ steps:
     name: RF
     hyperparameters:
       random_state: 42
-      n_estimators: 10
+      n_estimators: 100
       max_depth: 10
       min_samples_split: 2
     modelcomponent: 

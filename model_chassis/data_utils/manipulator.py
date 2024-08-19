@@ -29,6 +29,7 @@ def safe(fn):
     return wrapper
 
 
+@DeprecationWarning
 class DataManipulator:
     """
     A class that represents a data manipulator.
