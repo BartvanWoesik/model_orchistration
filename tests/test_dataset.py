@@ -36,7 +36,12 @@ def polars_dataset():
         }
     )
     data = PolarsData(data)
-    return Dataset(data=data, target_column="target", splits_columns=["train", "test"])
+    return Dataset(
+        data=data,
+        target_column="target",
+        splits_columns=["train", "test"],
+        dataformat=PolarsData,
+    )
 
 
 class TestDataset:
