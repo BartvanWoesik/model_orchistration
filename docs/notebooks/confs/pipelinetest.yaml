@@ -28,7 +28,7 @@ RFClassifier: &RF
         trial_type: int_
         search_space:
         - 5
-        - 500
+        - 100
         default_value: 10
       max_depth:
         trial_type: int_

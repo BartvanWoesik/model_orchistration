@@ -106,7 +106,9 @@ class PipeMixin:
         )
 
         # Create the header
-        table_str = f"{'Key'.ljust(max_key_length)} | {'Value'.ljust(max_val_length)}\n"
+        table_str = (
+            f"{'Step'.ljust(max_key_length)} | {'Component'.ljust(max_val_length)}\n"
+        )
         table_str += "-" * (max_key_length + max_val_length + 3) + "\n"
 
         append_nested(self.steps, parent_key)

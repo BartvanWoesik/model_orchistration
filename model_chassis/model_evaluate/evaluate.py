@@ -29,7 +29,9 @@ class Evaluate(EvaluateProtocol):
         metrics: A dictionary of evaluation metrics to use.
 
     Attributes:
+        #TODO: Explain itterable behaviour of cv_strategy
         cv_strategy: The cross-validation strategy.
+
         metrics: The evaluation metrics.
 
     Methods:
@@ -109,6 +111,7 @@ class Evaluate(EvaluateProtocol):
         results = []
         cv_signature = inspect.signature(self.cv_strategy.split)
         # We need to choose a way to get the indexes from the data
+        # TODO: We can have many sort of data types
         X = pd.DataFrame(deepcopy(X))
         # split strategy can take y and groups based an the prefered cv_strategy, but should only be provided if needed
         if self._find_y_in_signature(cv_signature):
